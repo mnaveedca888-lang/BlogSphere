@@ -38,6 +38,7 @@ test('build publishes only the allowlisted site and Pages metadata', async () =>
     'terms-and-conditions',
     'disclaimer',
     'editorial-policy',
+    'author',
     'Health-Tools'
   ].sort();
   assert.deepEqual(files, expected);
