@@ -66,6 +66,8 @@ test('static generation renders article pages with full meta and content', async
   // Full body text is in the raw HTML, with Article JSON-LD.
   assert.ok(business.includes('The business post body starts here'));
   assert.ok(business.includes('"@type": "Article"'));
+  assert.match(business, /\/script\.js\?v=[a-f0-9]{12}/);
+  assert.equal(business.includes('/script.js?v=20261123'), false);
   // The over-long stored meta description is derived from the body instead.
   assert.equal(business.includes('deliberately far too long'), false);
   // The body's leading H1 is dropped; the page has exactly one H1 (the title).

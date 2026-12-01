@@ -25,6 +25,7 @@
 // (non-master Cloudflare Pages branches) get a disallow-all robots.txt.
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const {
   CATEGORY_PAGE_SIZE,
   getCategoryPageCount,
@@ -35,6 +36,25 @@ const {
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'dist');
 const SITE_ORIGIN = 'https://blogsphere.info';
+
+// Cache-bust the shared JS/CSS whenever their contents change. Without
+// this, a returning visitor can keep an old script.js (same ?v= URL) and
+// hydration can overwrite newer generated article HTML.
+const ASSET_VERSION = (() => {
+  const hash = crypto.createHash('sha256');
+  for (const file of ['script.js', 'style.css']) {
+    hash.update(fs.readFileSync(path.join(root, file)));
+  }
+  return hash.digest('hex').slice(0, 12);
+})();
+
+function versionAssets(html) {
+  return String(html).replace(/\/(script\.js|style\.css)\?v=[^"']+/g, `/$1?v=${ASSET_VERSION}`);
+}
+
+function readTemplate(file) {
+  return versionAssets(fs.readFileSync(path.join(root, file), 'utf8'));
+}
 // The content source is read inside loadPosts() (not at module load) so
 // tests can point the build at a fixture after requiring this module.
 const DEFAULT_API_URL = 'https://blogsphere.info/api/public-data';
@@ -2848,13 +2868,15 @@ async function buildPages() {
     // Minified CSS is emitted into dist/ only; the source stays readable.
     if (file === 'style.css') {
       fs.writeFileSync(path.join(output, file), minifyCss(fs.readFileSync(source, 'utf8')));
+    } else if (file === '404.html') {
+      fs.writeFileSync(path.join(output, file), versionAssets(fs.readFileSync(source, 'utf8')));
     } else {
       fs.copyFileSync(source, path.join(output, file));
     }
   }
 
-  const articleTemplate = fs.readFileSync(path.join(root, 'article.html'), 'utf8');
-  const homeTemplate = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const articleTemplate = readTemplate('article.html');
+  const homeTemplate = readTemplate('index.html');
 
   // One static page per published post: dist/<slug>/index.html.
   for (const post of posts) {
@@ -2871,7 +2893,7 @@ async function buildPages() {
 
   // Category listings are split into static pages of 15 articles each.
   for (const category of CATEGORY_ORDER) {
-    const template = fs.readFileSync(path.join(root, CATEGORY_FILES[category]), 'utf8');
+    const template = readTemplate(CATEGORY_FILES[category]);
     const dir = path.join(output, CATEGORY_PAGES[category].slice(1));
     const totalPages = getCategoryPageCount(posts.filter((post) => post.category === category).length);
     for (let pageNumber = 1; pageNumber <= totalPages; pageNumber += 1) {
@@ -2886,14 +2908,14 @@ async function buildPages() {
 
   // Static pages in directory form: dist/<dir>/index.html.
   for (const page of STATIC_PAGES) {
-    const template = fs.readFileSync(path.join(root, page.file), 'utf8');
+    const template = readTemplate(page.file);
     const dir = path.join(output, page.dir);
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'index.html'), replaceArticleCount(template, posts.length));
   }
 
   // Verified author profile pages: dist/author/<slug>/index.html.
-  const aboutTemplate = fs.readFileSync(path.join(root, 'about.html'), 'utf8');
+  const aboutTemplate = readTemplate('about.html');
   for (const [author, profile] of Object.entries(AUTHOR_PROFILES)) {
     const dir = path.join(output, 'author', profile.slug);
     fs.mkdirSync(dir, { recursive: true });
