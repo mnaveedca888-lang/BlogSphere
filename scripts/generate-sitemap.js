@@ -63,7 +63,8 @@ const STATIC_PAGES = [
   { loc: '/privacy-policy', changefreq: 'yearly', priority: '0.5' },
   { loc: '/terms-and-conditions', changefreq: 'yearly', priority: '0.5' },
   { loc: '/disclaimer', changefreq: 'yearly', priority: '0.5' },
-  { loc: '/editorial-policy', changefreq: 'yearly', priority: '0.5' }
+  { loc: '/editorial-policy', changefreq: 'yearly', priority: '0.5' },
+  { loc: '/author/abdul-daim/', changefreq: 'weekly', priority: '0.5' }
 ];
 
 function escapeXml(value) {

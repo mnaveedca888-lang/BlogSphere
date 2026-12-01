@@ -628,8 +628,15 @@ const RIEMANN_REPLACEMENTS = [
 // update box is prepended at build time so the page is not misleading; the
 // stored conclusion is left untouched.
 const HUANG_UPDATE_HTML = `<aside class="article-update" aria-label="Update">
-<p><strong>Update — 23 November 2026:</strong> On 12 November 2026, Nvidia announced that Jensen Huang had resigned as President, Chief Executive Officer and a member of the Board, effective immediately. Chief Financial Officer Colette Kress was appointed interim CEO, and Harvey C. Jones was appointed the Board&#x27;s first-ever Chair. The board is searching for a permanent CEO. The article below was written on 11 November 2026, before the resignation, and is kept as published. Sources: <a href="https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-CEO-Transition/default.aspx" target="_blank" rel="noopener">NVIDIA press release, 12 Nov 2026</a> and <a href="https://www.cnn.com/2026/11/12/tech/jensen-huang-nvidia-resigns" target="_blank" rel="noopener">CNN, 12 Nov 2026</a>.</p>
+<p><strong>Update — 1 December 2026:</strong> Nvidia&#x27;s board reinstated Jensen Huang as chief executive and president on 23 November 2026, eleven days after his resignation on 12 November. Nvidia reported its quarterly earnings on 17 November 2026, with revenue of $115.8 billion. Huang sat for a closed-door transcribed interview with the House Foreign Affairs Committee and the Select Committee on China on 1 December 2026. In a five-page prepared statement released before the interview, Huang said Nvidia had complied with export-control and national-security laws, had not sold restricted chips to any customer it believed was diverting them to China, and that he did not believe he had ever provided sensitive or confidential information to Alice Huang; he also said he did not believe she was a Chinese intelligence asset during their interactions and had never received a defensive intelligence briefing about her. Those are Huang&#x27;s stated beliefs, not committee findings. He is listed as the sole witness at a public Senate Banking Committee hearing, “Protecting America&#x27;s AI Advantage: Oversight of U.S. Export Controls,” on 3 December 2026 at 10:00 a.m. Eastern. The spy and FBI elements of this story remain allegations: no charges have been reported, and China denies the spy claim.</p>
 </aside>`;
+
+const HUANG_REPLACEMENTS = [
+  [
+    'remains chief executive while the probe runs',
+    'resigned on 12 November 2026 and was reinstated as chief executive and president on 23 November 2026'
+  ]
+];
 
 // ---------------------------------------------------------------------------
 // Sources sections (items 15 and 16b). Each entry: { label, url, note }.
@@ -641,8 +648,24 @@ const SOURCES_BY_SLUG = {
   // Item 15 — Huang. Confirmed: the affair admission, the board probe, the
   // resignation. Alleged (not proven): the espionage/intelligence claims.
   'jensen-huang-affair-nvidia-investigation': {
-    note: '<strong>What is confirmed, and what is not.</strong> <strong>Confirmed:</strong> Huang admitted infidelity on 8 November 2026; Nvidia&#x27;s board opened an independent investigation; Huang resigned as President, CEO and board member on 12 November 2026, with CFO Colette Kress appointed interim CEO and Harvey C. Jones appointed the board&#x27;s first-ever Chair. <strong>Alleged, not proven:</strong> that Alice Huang is a Chinese intelligence asset, that she passed information to Beijing, that Nvidia chips were diverted to China, and that any Nvidia or US secrets were compromised. Those claims are attributed to US officials and news reporting (notably The New York Times and The Wall Street Journal); they have not been independently verified, no charges have been publicly reported, and the FBI itself has not confirmed them — President Trump said the FBI was "looking into it". China&#x27;s Foreign Ministry calls the claims groundless; Megaspeed denies wrongdoing; Nvidia says it has found no evidence of chip smuggling.',
+    checkedDate: '1 December 2026',
+    note: '<strong>What is confirmed, and what is not.</strong> <strong>Confirmed:</strong> Huang admitted infidelity on 8 November 2026; Nvidia&#x27;s board opened an independent investigation; Huang resigned as President, CEO and board member on 12 November 2026; Nvidia reported $115.8 billion in quarterly revenue on 17 November 2026; and the board reinstated Huang as CEO and president on 23 November 2026. <strong>Alleged, not proven:</strong> that Alice Huang is a Chinese intelligence asset, that she passed information to Beijing, that Nvidia chips were diverted to China, and that any Nvidia or US secrets were compromised. Those claims are attributed to US officials and news reporting; they have not been independently verified, no charges have been publicly reported, and China denies the spy claim.',
     links: [
+      {
+        label: 'TechCrunch — timeline of the Jensen Huang affair and investigation',
+        url: 'https://techcrunch.com/2026/11/19/nvidia-ceo-jensen-huangs-affair-with-alleged-chinese-spy-a-timeline/',
+        note: 'Timeline covering the 23 November reinstatement and the 17 November earnings revenue figure of $115.8 billion.'
+      },
+      {
+        label: 'TechCrunch — Huang prepared statement before the 1 December House interview',
+        url: 'https://techcrunch.com/2026/12/01/huang-defends-china-chip-strategy-denies-national-security-violations/',
+        note: 'Reports Huang&#x27;s stated position in his prepared statement; not a committee finding.'
+      },
+      {
+        label: 'Senate Banking Committee — hearing page for 3 December 2026',
+        url: 'https://www.banking.senate.gov/hearings/protecting-americas-ai-advantage-oversight-of-us-export-controls',
+        note: 'Official hearing page listing Jensen Huang as the witness for the 3 December 2026 export-controls hearing.'
+      },
       {
         label: 'NVIDIA — "NVIDIA Announces CEO Transition" (press release, 12 Nov 2026)',
         url: 'https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-CEO-Transition/default.aspx',
@@ -1240,6 +1263,109 @@ const BUSINESS_SOURCES = {
       url: 'https://www.irs.gov/businesses/small-businesses-self-employed',
       note: 'IRS guidance for small businesses and the self-employed.'
     }
+  ],
+  // AdSense readiness pass (1 Dec 2026): official sources for localised
+  // Business and Make Money Online posts whose stored content had no
+  // external links. URLs verified reachable on 1 Dec 2026.
+  'business-line-of-credit-uk-guide': [
+    { label: 'Companies House — GOV.UK', url: 'https://www.gov.uk/government/organisations/companies-house', note: 'Official UK company register and company guidance.' }
+  ],
+  'business-bank-account-uk-guide': [
+    { label: 'Companies House — GOV.UK', url: 'https://www.gov.uk/government/organisations/companies-house', note: 'Official UK company register and company guidance.' }
+  ],
+  'business-for-sale-uk-buying-guide': [
+    { label: 'Companies House — GOV.UK', url: 'https://www.gov.uk/government/organisations/companies-house', note: 'Official UK company register for checking company information.' }
+  ],
+  'incorporation-uk-register-a-company': [
+    { label: 'Companies House — GOV.UK', url: 'https://www.gov.uk/government/organisations/companies-house', note: 'Official UK company incorporation and register guidance.' }
+  ],
+  'llc-in-the-uk-equivalent': [
+    { label: 'Companies House — GOV.UK', url: 'https://www.gov.uk/government/organisations/companies-house', note: 'Official UK company register and company guidance.' }
+  ],
+  'franchise-buying-guide-uk': [
+    { label: 'Companies House — GOV.UK', url: 'https://www.gov.uk/government/organisations/companies-house', note: 'Official UK company register for checking company information.' }
+  ],
+  'business-line-of-credit-us-guide': [
+    { label: 'IRS — Small Business and Self-Employed Tax Center', url: 'https://www.irs.gov/businesses/small-businesses-self-employed', note: 'IRS guidance for small businesses and the self-employed.' },
+    { label: 'SBA — Business Guide', url: 'https://www.sba.gov/business-guide', note: 'US Small Business Administration guidance for starting and managing a business.' }
+  ],
+  'business-bank-account-us-guide': [
+    { label: 'IRS — Small Business and Self-Employed Tax Center', url: 'https://www.irs.gov/businesses/small-businesses-self-employed', note: 'IRS guidance for small businesses and the self-employed.' },
+    { label: 'SBA — Business Guide', url: 'https://www.sba.gov/business-guide', note: 'US Small Business Administration guidance for starting and managing a business.' }
+  ],
+  'business-for-sale-us-buying-guide': [
+    { label: 'SBA — Business Guide', url: 'https://www.sba.gov/business-guide', note: 'US Small Business Administration guidance for starting and managing a business.' }
+  ],
+  'incorporation-register-a-company-us': [
+    { label: 'IRS — Small Business and Self-Employed Tax Center', url: 'https://www.irs.gov/businesses/small-businesses-self-employed', note: 'IRS guidance for small businesses and the self-employed.' },
+    { label: 'SBA — Business Guide', url: 'https://www.sba.gov/business-guide', note: 'US Small Business Administration guidance for starting and managing a business.' }
+  ],
+  'llc-what-it-is-and-how-to-form-one': [
+    { label: 'IRS — Small Business and Self-Employed Tax Center', url: 'https://www.irs.gov/businesses/small-businesses-self-employed', note: 'IRS guidance for small businesses and the self-employed.' },
+    { label: 'SBA — Business Guide', url: 'https://www.sba.gov/business-guide', note: 'US Small Business Administration guidance for starting and managing a business.' }
+  ],
+  'franchise-buying-guide-us': [
+    { label: 'SBA — Business Guide', url: 'https://www.sba.gov/business-guide', note: 'US Small Business Administration guidance for starting and managing a business.' }
+  ],
+  'business-line-of-credit-ligne-credit-france': [
+    { label: 'Service Public — official French administrative information', url: 'https://www.service-public.fr/', note: 'Official French public-service information and procedures.' }
+  ],
+  'business-bank-account-compte-pro-france': [
+    { label: 'Service Public — official French administrative information', url: 'https://www.service-public.fr/', note: 'Official French public-service information and procedures.' }
+  ],
+  'business-for-sale-reprendre-entreprise-france': [
+    { label: 'Service Public — official French administrative information', url: 'https://www.service-public.fr/', note: 'Official French public-service information and procedures.' }
+  ],
+  'incorporation-guide-entrepreneurs-francais': [
+    { label: 'Service Public — official French administrative information', url: 'https://www.service-public.fr/', note: 'Official French public-service information and procedures.' }
+  ],
+  'llc-guide-entrepreneurs-francais': [
+    { label: 'Service Public — official French administrative information', url: 'https://www.service-public.fr/', note: 'Official French public-service information and procedures.' }
+  ],
+  'franchise-guide-entrepreneurs-france': [
+    { label: 'Service Public — official French administrative information', url: 'https://www.service-public.fr/', note: 'Official French public-service information and procedures.' }
+  ],
+  'business-line-of-credit-poliza-credito-espana': [
+    { label: 'Agencia Tributaria — official Spanish tax agency', url: 'https://sede.agenciatributaria.gob.es/', note: 'Official Spanish tax information and procedures.' }
+  ],
+  'business-bank-account-cuenta-empresa-espana': [
+    { label: 'Agencia Tributaria — official Spanish tax agency', url: 'https://sede.agenciatributaria.gob.es/', note: 'Official Spanish tax information and procedures.' }
+  ],
+  'business-for-sale-comprar-negocio-espana': [
+    { label: 'Agencia Tributaria — official Spanish tax agency', url: 'https://sede.agenciatributaria.gob.es/', note: 'Official Spanish tax information and procedures.' }
+  ],
+  'incorporation-guia-emprendedores-espana': [
+    { label: 'Agencia Tributaria — official Spanish tax agency', url: 'https://sede.agenciatributaria.gob.es/', note: 'Official Spanish tax information and procedures.' }
+  ],
+  'llc-guia-emprendedores-espana': [
+    { label: 'Agencia Tributaria — official Spanish tax agency', url: 'https://sede.agenciatributaria.gob.es/', note: 'Official Spanish tax information and procedures.' }
+  ],
+  'franchise-guia-emprendedores-espana': [
+    { label: 'Agencia Tributaria — official Spanish tax agency', url: 'https://sede.agenciatributaria.gob.es/', note: 'Official Spanish tax information and procedures.' }
+  ],
+  'make-money-from-your-phone-uk-guide': [
+    { label: 'Companies House — GOV.UK', url: 'https://www.gov.uk/government/organisations/companies-house', note: 'Official UK company register and company guidance.' }
+  ],
+  'make-money-online-fast-uk-guide': [
+    { label: 'Companies House — GOV.UK', url: 'https://www.gov.uk/government/organisations/companies-house', note: 'Official UK company register and company guidance.' }
+  ],
+  'how-to-earn-extra-money-at-home': [
+    { label: 'Companies House — GOV.UK', url: 'https://www.gov.uk/government/organisations/companies-house', note: 'Official UK company register and company guidance.' }
+  ],
+  'how-to-make-passive-income-online': [
+    { label: 'Companies House — GOV.UK', url: 'https://www.gov.uk/government/organisations/companies-house', note: 'Official UK company register and company guidance.' }
+  ],
+  'make-money-from-your-phone-us-guide': [
+    { label: 'IRS — Small Business and Self-Employed Tax Center', url: 'https://www.irs.gov/businesses/small-businesses-self-employed', note: 'IRS guidance for small businesses and the self-employed.' }
+  ],
+  'make-money-from-your-phone-guide-france': [
+    { label: 'Service Public — official French administrative information', url: 'https://www.service-public.fr/', note: 'Official French public-service information and procedures.' }
+  ],
+  'make-money-from-your-phone-guia-espana': [
+    { label: 'Agencia Tributaria — official Spanish tax agency', url: 'https://sede.agenciatributaria.gob.es/', note: 'Official Spanish tax information and procedures.' }
+  ],
+  'remote-side-hustles-2026': [
+    { label: 'IRS — Small Business and Self-Employed Tax Center', url: 'https://www.irs.gov/businesses/small-businesses-self-employed', note: 'IRS guidance for small businesses and the self-employed.' }
   ]
 };
 
@@ -1378,7 +1504,7 @@ function buildSourcesSection(entry, heading) {
 <h2>${escapeHtml(heading || 'Sources')}</h2>
 ${entry.note ? `<p>${entry.note}</p>` : ''}
 <ul>${items}</ul>
-<p>Sources checked 23 November 2026. If a link has moved since then, search the publisher&#x27;s site for the title above.</p>
+<p>Sources checked ${escapeHtml(entry.checkedDate || '23 November 2026')}. If a link has moved since then, search the publisher&#x27;s site for the title above.</p>
 </section>`;
 }
 
@@ -1423,6 +1549,7 @@ function applyPhase3Enhancements(post, body) {
   }
   // Item 15 — Huang: prepend the dated resignation update box.
   if (slug === HUANG_SLUG) {
+    out = applyReplacements(out, HUANG_REPLACEMENTS, 'huang');
     out = `${HUANG_UPDATE_HTML}\n\n${out}`;
   }
 
@@ -1518,6 +1645,7 @@ function applyPhase3TitleOverrides(posts) {
 
 // Item 27: title rewrites — every value is 60 chars or fewer.
 const TITLE_OVERRIDES = {
+  "jensen-huang-affair-nvidia-investigation": "Jensen Huang Affair: Nvidia CEO Faces FBI Spy Probe",
   "riemann-hypothesis-solved-claude-ai-stanford": "Riemann Hypothesis: Two Proof Claims Explained",
   "ai-in-finance": "AI in Finance: Banking, Trading and Wealth in 2026",
   "ai-tools-for-uk-small-business-book": "AI Tools for UK Small Business: The Book",
@@ -1974,6 +2102,61 @@ function categoryCounts(posts) {
   return counts;
 }
 
+// Verified author profiles only. Admin is intentionally not listed here:
+// it is an account label, not a verified person, so Admin articles are not
+// reassigned or given an invented biography.
+const AUTHOR_PROFILES = {
+  'Abdul Daim': {
+    slug: 'abdul-daim',
+    bio: 'Abdul Daim is a BlogSphere author.'
+  }
+};
+
+function authorProfileFor(author) {
+  return AUTHOR_PROFILES[author] || null;
+}
+
+function authorBylineHtml(author) {
+  const profile = authorProfileFor(author);
+  if (!profile) return `By ${escapeHtml(author)}`;
+  return `By <a href="/author/${profile.slug}/">${escapeHtml(author)}</a>`;
+}
+
+function authorBioFor(author) {
+  const profile = authorProfileFor(author);
+  return profile ? profile.bio : 'Articles published under the BlogSphere Admin account.';
+}
+
+function replaceArticleCount(html, total) {
+  return html
+    .replace(/all \d+ guides/g, `all ${total} guides`)
+    .replace(/with \d+ articles and growing/g, `with ${total} articles and growing`)
+    .replace(/- \d+ articles and growing/g, `- ${total} articles and growing`);
+}
+
+function generateAuthorPage(template, author, profile, posts, counts) {
+  const authorPosts = posts.filter((post) => (post.author || 'Admin') === author);
+  const items = authorPosts
+    .map((post) => `              <li><a href="${getArticleHref(post)}">${escapeHtml(post.title)}</a> <span>${escapeHtml(post.category)}</span></li>`)
+    .join('\n');
+  const article = `<article class="article-card about-card">
+          <section class="about-section" aria-labelledby="author-heading">
+            <p class="about-kicker">Author</p>
+            <h1 id="author-heading">${escapeHtml(author)}</h1>
+            <p>${escapeHtml(profile.bio)}</p>
+            <h2>Articles by ${escapeHtml(author)}</h2>
+            <ul>
+${items}
+            </ul>
+          </section>
+      </article>`;
+  let html = template;
+  html = mustReplace(html, '<title>About BlogSphere | Technology, Business, Health &amp; Home Decor</title>', `<title>${escapeHtml(author)} | BlogSphere Author</title>`, 'author title');
+  html = mustReplace(html, '<link rel="canonical" href="https://blogsphere.info/about" />', `<link rel="canonical" href="${SITE_ORIGIN}/author/${profile.slug}/" />`, 'author canonical');
+  html = html.replace(/<article class="article-card about-card">[\s\S]*<\/article>(\s*<\/main>)/, `${article}$1`);
+  return fillCategoryCounts(html, counts);
+}
+
 // ---------------------------------------------------------------------------
 // GTA 6 merge (23 Nov 2026, items 22/23 — APPROVED by the user).
 //
@@ -2075,9 +2258,11 @@ function generateArticlePage(template, post, posts, counts) {
   // publish dates are never changed.
   // GTA 6 merge (23 Nov 2026, items 22/23): the 3 surviving guides were
   // rewritten at build time, so their dateModified is the build date too.
-  const dateModified = (PHASE3_DATE_MODIFIED_SLUGS.has(String(post.slug)) || GTA6_SURVIVOR_SLUGS.has(String(post.slug)))
-    ? `${PHASE3_DATE}T00:00:00.000Z`
-    : (post.updated_at || post.published_at || post.created_at || post.date || '');
+  const dateModified = String(post.slug) === HUANG_SLUG
+    ? '2026-12-01T00:00:00.000Z'
+    : (PHASE3_DATE_MODIFIED_SLUGS.has(String(post.slug)) || GTA6_SURVIVOR_SLUGS.has(String(post.slug)))
+      ? `${PHASE3_DATE}T00:00:00.000Z`
+      : (post.updated_at || post.published_at || post.created_at || post.date || '');
   const author = post.author || 'Admin';
   const category = post.category || 'BlogSphere';
   const categoryPage = CATEGORY_PAGES[category] || '/';
@@ -2224,7 +2409,7 @@ function generateArticlePage(template, post, posts, counts) {
   html = mustReplacePattern(
     html,
     /<span class="meta-item">By [^<]*<\/span>/,
-    `<span class="meta-item">By ${escapeHtml(author)}</span>`,
+    `<span class="meta-item">${authorBylineHtml(author)}</span>`,
     'article byline'
   );
 
@@ -2295,8 +2480,14 @@ function generateArticlePage(template, post, posts, counts) {
   html = mustReplacePattern(
     html,
     /<h4>By [^<]*<\/h4>/,
-    `<h4>By ${escapeHtml(author)}</h4>`,
+    `<h4>${authorBylineHtml(author)}</h4>`,
     'author box name'
+  );
+  html = mustReplacePattern(
+    html,
+    /Tech enthusiast, writer, and lifelong learner\. I love exploring the latest technologies and sharing insights to help you stay ahead\./,
+    escapeHtml(authorBioFor(author)),
+    'author box bio'
   );
 
   const prevHtml = previous
@@ -2338,6 +2529,7 @@ function generateHomePage(template, posts, counts) {
     `<strong id="hero-stat-articles">${posts.length}</strong>`,
     'hero article count'
   );
+  html = replaceArticleCount(html, posts.length);
 
   if (hero) {
     html = mustReplace(
@@ -2552,7 +2744,15 @@ async function buildPages() {
     const template = fs.readFileSync(path.join(root, page.file), 'utf8');
     const dir = path.join(output, page.dir);
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, 'index.html'), template);
+    fs.writeFileSync(path.join(dir, 'index.html'), replaceArticleCount(template, posts.length));
+  }
+
+  // Verified author profile pages: dist/author/<slug>/index.html.
+  const aboutTemplate = fs.readFileSync(path.join(root, 'about.html'), 'utf8');
+  for (const [author, profile] of Object.entries(AUTHOR_PROFILES)) {
+    const dir = path.join(output, 'author', profile.slug);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'index.html'), generateAuthorPage(aboutTemplate, author, profile, posts, counts));
   }
 
   // Slug list for functions/[[path]].js (validates /article?id= redirects).

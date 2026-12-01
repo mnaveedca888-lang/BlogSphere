@@ -79,6 +79,12 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://blogsphere.info/author/abdul-daim/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://blogsphere.info/Technology/page/2/</loc>
     <lastmod>2026-11-21</lastmod>
     <changefreq>weekly</changefreq>
