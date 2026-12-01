@@ -672,9 +672,12 @@ const decorateArticleImages = (html) => {
 const renderArticlePage = () => {
   const articleId = getArticleRequestValue();
   const post = articleId ? findArticlePost(articleId) : null;
+  const staticContentNode = document.getElementById('article-content');
+  const hasStaticArticleContent = Boolean(staticContentNode && staticContentNode.textContent.trim().length > 0);
 
   const article = document.querySelector('.article-card');
   if (!post) {
+    if (hasStaticArticleContent) return;
     if (article) {
       article.innerHTML = '<div class="empty-state" style="padding: 32px 20px;">This post is unavailable.</div>';
     }
@@ -694,24 +697,26 @@ const renderArticlePage = () => {
   const popularList = document.querySelector('.article-sidebar .popular-list');
   const relatedList = document.querySelector('.related-list');
 
-  if (featureImage) {
-    const featureSrc = post.image || post.thumb;
-    if (featureSrc) {
-      featureImage.src = featureSrc;
-      featureImage.alt = `Featured image for ${post.title}`;
-      featureImage.onerror = () => { featureImage.style.display = 'none'; };
-    } else {
-      featureImage.style.display = 'none';
+  if (!hasStaticArticleContent) {
+    if (featureImage) {
+      const featureSrc = post.image || post.thumb;
+      if (featureSrc) {
+        featureImage.src = featureSrc;
+        featureImage.alt = `Featured image for ${post.title}`;
+        featureImage.onerror = () => { featureImage.style.display = 'none'; };
+      } else {
+        featureImage.style.display = 'none';
+      }
     }
+    if (titleNode) titleNode.textContent = post.title;
+    if (summaryNode) summaryNode.textContent = post.summary;
+    if (categoryNode) categoryNode.textContent = post.category;
+    if (dateNode) dateNode.textContent = formatPostDate(post);
+    const readTimeNode = document.getElementById('article-readtime');
+    if (readTimeNode) readTimeNode.textContent = post.readTime || '5 min read';
+    if (contentNode) contentNode.innerHTML = buildArticleContent(post);
+    updateArticleMeta(post);
   }
-  if (titleNode) titleNode.textContent = post.title;
-  if (summaryNode) summaryNode.textContent = post.summary;
-  if (categoryNode) categoryNode.textContent = post.category;
-  if (dateNode) dateNode.textContent = formatPostDate(post);
-  const readTimeNode = document.getElementById('article-readtime');
-  if (readTimeNode) readTimeNode.textContent = post.readTime || '5 min read';
-  if (contentNode) contentNode.innerHTML = buildArticleContent(post);
-  updateArticleMeta(post);
   bindArticleShare(post);
 
   // "Previous Post" goes to the next older article in the same category.
@@ -728,7 +733,7 @@ const renderArticlePage = () => {
       prevPostLink.textContent = `← All ${post.category} Articles`;
     }
   }
-  if (breadcrumbs) {
+  if (!hasStaticArticleContent && breadcrumbs) {
     breadcrumbs.innerHTML = `
       <a href="/">Home</a>
       <span>›</span>
@@ -737,7 +742,7 @@ const renderArticlePage = () => {
       <span>${post.title}</span>
     `;
   }
-  if (tagNode) {
+  if (!hasStaticArticleContent && tagNode) {
     tagNode.innerHTML = '<span>Tags:</span> ' + post.tags.map((tag) => `<a href="/?q=${encodeURIComponent(tag)}">${tag}</a>`).join(' ');
   }
 

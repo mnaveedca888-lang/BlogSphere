@@ -4,7 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 const { buildPages, publicFiles } = require('../scripts/build-pages');
-const { categoryPaginationEntries } = require('../scripts/generate-sitemap');
+const { categoryPaginationEntries, articleLastmod, ARTICLE_LASTMOD_OVERRIDES, STATIC_LASTMOD_OVERRIDES } = require('../scripts/generate-sitemap');
 const adapter = require('../functions/api/adapter.cjs');
 
 // Static generation (23 Nov 2026) needs post data; the test fixture keeps
@@ -96,6 +96,22 @@ test('static generation renders article pages with full meta and content', async
   assert.ok(techCategory.includes('href="/test-tech-post/"'));
   const businessCategory = fs.readFileSync(path.join(output, 'Business', 'index.html'), 'utf8');
   assert.ok(businessCategory.includes('href="/test-business-post/"'));
+});
+
+test('static article hydration preserves generated article content', () => {
+  const script = fs.readFileSync(path.resolve(__dirname, '..', 'script.js'), 'utf8');
+  assert.ok(script.includes('const hasStaticArticleContent'));
+  assert.ok(script.includes('if (!hasStaticArticleContent) {'));
+  assert.ok(script.includes('if (contentNode) contentNode.innerHTML = buildArticleContent(post);'));
+  assert.ok(script.indexOf('if (!hasStaticArticleContent) {') < script.indexOf('if (contentNode) contentNode.innerHTML = buildArticleContent(post);'));
+});
+
+test('sitemap freshness overrides reflect genuine 1 Dec 2026 updates', () => {
+  assert.equal(articleLastmod({ slug: 'jensen-huang-affair-nvidia-investigation', updated_at: '2026-11-11T00:00:00.000Z' }), '2026-12-01');
+  assert.equal(ARTICLE_LASTMOD_OVERRIDES['jensen-huang-affair-nvidia-investigation'], '2026-12-01');
+  assert.equal(STATIC_LASTMOD_OVERRIDES['/about'], '2026-12-01');
+  assert.equal(STATIC_LASTMOD_OVERRIDES['/privacy-policy'], '2026-12-01');
+  assert.equal(STATIC_LASTMOD_OVERRIDES['/disclaimer'], '2026-12-01');
 });
 
 test('category pages generate static 15-article pages and pagination sitemap URLs', async () => {

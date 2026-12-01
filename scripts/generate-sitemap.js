@@ -16,7 +16,7 @@
 //   plus every published article at its clean URL
 //   https://blogsphere.info/<slug>/ (lastmod = the article's updated /
 //   published date, monthly, priority 0.7).
-// - sitemap-articles.xml: the 134 articles only, same entries.
+// - sitemap-articles.xml: the published articles only, same entries.
 // - sitemap-pages.xml: the 13 base static pages plus generated category
 //   page 2+ URLs. Category lastmod is the newest post date in that category;
 //   the homepage lastmod is the newest post date overall; the other static
@@ -66,6 +66,28 @@ const STATIC_PAGES = [
   { loc: '/editorial-policy', changefreq: 'yearly', priority: '0.5' },
   { loc: '/author/abdul-daim/', changefreq: 'weekly', priority: '0.5' }
 ];
+
+// Pages genuinely changed by the 1 Dec 2026 AdSense-readiness deployment.
+// Their sitemap freshness should reflect that edit, not the older static
+// page date carried in sitemap-pages.xml.
+const STATIC_LASTMOD_OVERRIDES = {
+  '/about': '2026-12-01',
+  '/privacy-policy': '2026-12-01',
+  '/disclaimer': '2026-12-01',
+  '/author/abdul-daim/': '2026-12-01'
+};
+
+// Build-time article updates that genuinely change the generated page even
+// though the stored Supabase updated_at is older.
+const ARTICLE_LASTMOD_OVERRIDES = {
+  'jensen-huang-affair-nvidia-investigation': '2026-12-01'
+};
+
+function articleLastmod(post) {
+  return ARTICLE_LASTMOD_OVERRIDES[String(post.slug || '')] ||
+    dateOnly(post.updated_at || post.published_at || post.created_at || post.date) ||
+    dateOnly(new Date());
+}
 
 function escapeXml(value) {
   return String(value)
@@ -185,7 +207,8 @@ async function main() {
 
   const pageEntries = STATIC_PAGES.map((page) => {
     let lastmod;
-    if (page.loc === '/') lastmod = newestOverall;
+    if (STATIC_LASTMOD_OVERRIDES[page.loc]) lastmod = STATIC_LASTMOD_OVERRIDES[page.loc];
+    else if (page.loc === '/') lastmod = newestOverall;
     else if (newestByCategory[page.loc]) lastmod = newestByCategory[page.loc];
     else lastmod = existingLastmod[page.loc] || dateOnly(new Date());
     return urlEntry(`${siteOrigin}${page.loc}`, lastmod, page.changefreq, page.priority);
@@ -194,10 +217,7 @@ async function main() {
   pageEntries.push(...paginationEntries);
 
   const articleEntries = posts.map((post) => {
-    const lastmod =
-      dateOnly(post.updated_at || post.published_at || post.created_at || post.date) ||
-      dateOnly(new Date());
-    return urlEntry(`${siteOrigin}/${post.slug}/`, lastmod, 'monthly', '0.7');
+    return urlEntry(`${siteOrigin}/${post.slug}/`, articleLastmod(post), 'monthly', '0.7');
   });
 
   fs.writeFileSync(sitemapPath, buildSitemap([...pageEntries, ...articleEntries]));
@@ -217,4 +237,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { main, categoryPaginationEntries };
+module.exports = { main, categoryPaginationEntries, articleLastmod, ARTICLE_LASTMOD_OVERRIDES, STATIC_LASTMOD_OVERRIDES };

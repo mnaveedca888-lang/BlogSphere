@@ -321,7 +321,7 @@ function formatDisplayDate(value) {
 // content: French and Spanish stopwords are scored over the title + body,
 // and the higher score wins when it clears a low threshold. Slug markers
 // are a fallback for short or mixed text. Verified against the 23 Nov
-// backup (134 posts): 14 fr, 14 es, 106 en. That is three more non-English
+// backup snapshot: 14 fr, 14 es, 106 en. That is three more non-English
 // posts than the audit's 12 fr / 13 es, because the audit counted slug
 // markers only and missed decoration-de-noel (French), stomach-fat-workout
 // (French body, English slug) and benefits-of-working-out-in-the-morning
@@ -413,7 +413,7 @@ function decorateArticleImages(html) {
   });
 }
 
-function buildArticleContent(post) {
+function buildArticleContent(post, posts = []) {
   if (!post || !post.content || !post.content.trim()) return '<p>This post is unavailable.</p>';
   let body = post.content;
   if (/<(?:h[1-6]|p|ul|ol|blockquote|img)\b/i.test(body)) {
@@ -434,7 +434,7 @@ function buildArticleContent(post) {
   // Phase 4, item 25: "Related guides" box for posts whose stored content
   // has no internal links. Appended before the Phase 3 Sources sections,
   // so the order is: body, related guides, sources.
-  body += relatedLinksBox(post);
+  body += relatedLinksBox(post, posts, body);
   // Phase 3 (23 Nov 2026): build-time E-E-A-T enhancements (see below).
   return applyPhase3Enhancements(post, body);
 }
@@ -635,6 +635,38 @@ const HUANG_REPLACEMENTS = [
   [
     'remains chief executive while the probe runs',
     'resigned on 12 November 2026 and was reinstated as chief executive and president on 23 November 2026'
+  ],
+  [
+    'Its next earnings report, on November 17, is now the most important date on the company\'s calendar',
+    'Its earnings report on November 17 became a key test of the business'
+  ],
+  [
+    'investors will be watching orders and margins',
+    'investors watched orders and margins'
+  ],
+  [
+    'it now sits roughly 25 percent below its October high',
+    'it then sat roughly 25 percent below its October high'
+  ],
+  [
+    'has since slid to around $4.5 trillion',
+    'had slid to around $4.5 trillion'
+  ],
+  [
+    'Three House committee chairmen have requested a briefing.',
+    'Huang later sat for a closed-door transcribed interview with the House Foreign Affairs Committee and the Select Committee on China on December 1, 2026.'
+  ],
+  [
+    'Conclusion: What Happens Next',
+    'Conclusion: What Happened Next'
+  ],
+  [
+    'Three dates will shape what follows. On November 17, Nvidia reports earnings, and the market will judge whether the scandal has touched the business. On November 18, Huang has been asked to appear before three House committees behind closed doors.',
+    'The calendar then moved quickly. Nvidia reported earnings on November 17, 2026, with $115.8 billion in quarterly revenue. Huang sat for a closed-door transcribed interview with the House Foreign Affairs Committee and the Select Committee on China on December 1, 2026, and was listed as the sole witness at a public Senate Banking Committee hearing on December 3, 2026.'
+  ],
+  [
+    'as of November 11, 2026',
+    'as of December 1, 2026'
   ]
 ];
 
@@ -839,6 +871,99 @@ const SOURCES_BY_SLUG = {
         label: 'London Fire Brigade — "Christmas trees: avoid a festive fire hazard"',
         url: 'https://www.london-fire.gov.uk/safety/christmas-fire-safety/christmas-trees/',
         note: 'Real trees can drink up to two pints of water a day; a real tree is only relatively safe for about two weeks indoors; never burn branches or needles in a fireplace.'
+      }
+    ]
+  },
+  'decoration-de-noel': {
+    checkedDate: '1 December 2026',
+    note: 'Les prix et disponibilités changent vite. Pour la sécurité, vérifiez l’état des guirlandes et éloignez le sapin des sources de chaleur.',
+    links: [
+      {
+        label: 'Ministère de l’Intérieur — Décorations de Noël : évitez les accidents',
+        url: 'https://www.interieur.gouv.fr/archive/decorations-de-noel-evitez-les-accidents',
+        note: 'Conseils officiels : produits conformes aux normes de sécurité électrique, sapin loin des sources de chaleur, guirlandes vérifiées avant installation.'
+      }
+    ]
+  },
+  'decorations-noel-france': {
+    checkedDate: '1 December 2026',
+    note: 'Les prix et disponibilités changent vite. Pour la sécurité, vérifiez l’état des guirlandes et éloignez le sapin des sources de chaleur.',
+    links: [
+      {
+        label: 'Ministère de l’Intérieur — Décorations de Noël : évitez les accidents',
+        url: 'https://www.interieur.gouv.fr/archive/decorations-de-noel-evitez-les-accidents',
+        note: 'Conseils officiels : produits conformes aux normes de sécurité électrique, sapin loin des sources de chaleur, guirlandes vérifiées avant installation.'
+      }
+    ]
+  },
+  'sapin-noel-artificiel-france': {
+    checkedDate: '1 December 2026',
+    note: 'Les prix et disponibilités changent vite. Pour la sécurité, vérifiez l’état des guirlandes et éloignez le sapin des sources de chaleur.',
+    links: [
+      {
+        label: 'Ministère de l’Intérieur — Décorations de Noël : évitez les accidents',
+        url: 'https://www.interieur.gouv.fr/archive/decorations-de-noel-evitez-les-accidents',
+        note: 'Conseils officiels : produits conformes aux normes de sécurité électrique, sapin loin des sources de chaleur, guirlandes vérifiées avant installation.'
+      }
+    ]
+  },
+  'sapin-noel-pre-eclaire-france': {
+    checkedDate: '1 December 2026',
+    note: 'Les prix et disponibilités changent vite. Pour la sécurité, vérifiez l’état des guirlandes et éloignez le sapin des sources de chaleur.',
+    links: [
+      {
+        label: 'Ministère de l’Intérieur — Décorations de Noël : évitez les accidents',
+        url: 'https://www.interieur.gouv.fr/archive/decorations-de-noel-evitez-les-accidents',
+        note: 'Conseils officiels : produits conformes aux normes de sécurité électrique, sapin loin des sources de chaleur, guirlandes vérifiées avant installation.'
+      }
+    ]
+  },
+  'adornos-navidad-espana': {
+    checkedDate: '1 December 2026',
+    note: 'Los precios y la disponibilidad cambian rápido. Para la seguridad, revisa las luces y mantén el árbol lejos de fuentes de calor.',
+    links: [
+      {
+        label: 'NFPA — Preventing Home Christmas Tree Fires',
+        url: 'https://www.nfpa.org/news-blogs-and-articles/Blogs/2022/11/30/Christmas-Trees-Present-Potential-Fire-Hazards-Enjoy-Them-with-Care-and-Caution',
+        note: 'Consejos de seguridad: árbol al menos a 1 metro de fuentes de calor, luces en buen estado y retirada del árbol seco.'
+      }
+    ]
+  },
+  'arbol-navidad-artificial-espana': {
+    checkedDate: '1 December 2026',
+    note: 'Los precios y la disponibilidad cambian rápido. Para la seguridad, revisa las luces y mantén el árbol lejos de fuentes de calor.',
+    links: [
+      {
+        label: 'NFPA — Preventing Home Christmas Tree Fires',
+        url: 'https://www.nfpa.org/news-blogs-and-articles/Blogs/2022/11/30/Christmas-Trees-Present-Potential-Fire-Hazards-Enjoy-Them-with-Care-and-Caution',
+        note: 'Consejos de seguridad: árbol al menos a 1 metro de fuentes de calor, luces en buen estado y retirada del árbol seco.'
+      }
+    ]
+  },
+  'arbol-navidad-preiluminado-espana': {
+    checkedDate: '1 December 2026',
+    note: 'Los precios y la disponibilidad cambian rápido. Para la seguridad, revisa las luces y mantén el árbol lejos de fuentes de calor.',
+    links: [
+      {
+        label: 'NFPA — Preventing Home Christmas Tree Fires',
+        url: 'https://www.nfpa.org/news-blogs-and-articles/Blogs/2022/11/30/Christmas-Trees-Present-Potential-Fire-Hazards-Enjoy-Them-with-Care-and-Caution',
+        note: 'Consejos de seguridad: árbol al menos a 1 metro de fuentes de calor, luces en buen estado y retirada del árbol seco.'
+      }
+    ]
+  },
+  'microsoft-copilot-vs-chatgpt-uk-small-business': {
+    checkedDate: '1 December 2026',
+    note: 'Plan names, seat rules and prices change often. Check the official vendor pages below before buying or renewing.',
+    links: [
+      {
+        label: 'Microsoft — Microsoft Copilot plans and pricing for business',
+        url: 'https://www.microsoft.com/en-us/copilot/pricing/business',
+        note: 'Official Microsoft page for Copilot business plans and pricing.'
+      },
+      {
+        label: 'OpenAI — ChatGPT business pricing',
+        url: 'https://openai.com/business/pricing/?type=standard',
+        note: 'Official OpenAI page for ChatGPT Business standard and premium seats.'
       }
     ]
   },
@@ -1931,8 +2056,23 @@ function applyPhase4Replacements(post, body) {
 }
 
 // Item 25: the "Related guides" box. Heading in the post's own language.
-function relatedLinksBox(post) {
-  const links = INTERNAL_LINKS_BY_SLUG[String(post.slug || '')];
+function relatedLinksBox(post, posts = [], body = '') {
+  let links = INTERNAL_LINKS_BY_SLUG[String(post.slug || '')];
+  if (!links || !links.length) {
+    const slugs = new Set(posts.map((item) => String(item.slug || '')));
+    const hasInternalArticleLink = [...String(body).matchAll(/href="\/([^"/]+)\/"/g)].some((match) => slugs.has(match[1]));
+    if (hasInternalArticleLink) return '';
+    const lang = detectLanguage(post);
+    links = posts
+      .filter((item) => item.category === post.category && String(item.slug || '') !== String(post.slug || ''))
+      .sort((a, b) => {
+        const aSameLang = detectLanguage(a) === lang ? 0 : 1;
+        const bSameLang = detectLanguage(b) === lang ? 0 : 1;
+        return aSameLang - bSameLang;
+      })
+      .slice(0, 3)
+      .map((item) => ({ slug: item.slug, text: item.title }));
+  }
   if (!links || !links.length) return '';
   const lang = detectLanguage(post);
   const heading = lang === 'fr' ? 'Guides connexes' : lang === 'es' ? 'Guías relacionadas' : 'Related guides';
@@ -2136,6 +2276,10 @@ function replaceArticleCount(html, total) {
 
 function generateAuthorPage(template, author, profile, posts, counts) {
   const authorPosts = posts.filter((post) => (post.author || 'Admin') === author);
+  const coverage = CATEGORY_ORDER.filter((category) => authorPosts.some((post) => post.category === category));
+  const coverageText = coverage.length
+    ? `<p>Published BlogSphere articles by ${escapeHtml(author)} currently cover ${escapeHtml(coverage.join(', '))}. Corrections and editorial standards are described in the <a href="/editorial-policy">Editorial Policy</a>; readers can also use the <a href="/contact">Contact page</a>.</p>`
+    : '';
   const items = authorPosts
     .map((post) => `              <li><a href="${getArticleHref(post)}">${escapeHtml(post.title)}</a> <span>${escapeHtml(post.category)}</span></li>`)
     .join('\n');
@@ -2144,6 +2288,7 @@ function generateAuthorPage(template, author, profile, posts, counts) {
             <p class="about-kicker">Author</p>
             <h1 id="author-heading">${escapeHtml(author)}</h1>
             <p>${escapeHtml(profile.bio)}</p>
+            ${coverageText}
             <h2>Articles by ${escapeHtml(author)}</h2>
             <ul>
 ${items}
@@ -2442,7 +2587,7 @@ function generateArticlePage(template, post, posts, counts) {
   html = mustReplace(
     html,
     '<div id="article-content" class="article-content"></div>',
-    `<div id="article-content" class="article-content">${buildArticleContent(post)}</div>`,
+    `<div id="article-content" class="article-content">${buildArticleContent(post, posts)}</div>`,
     'article content'
   );
 
