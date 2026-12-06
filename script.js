@@ -1573,6 +1573,10 @@ window.addEventListener('beforeunload', clearRelativeTimeRefreshTimer);
         var link = document.createElement('a');
         link.href = source.url;
         link.textContent = source.title;
+        if (source.url.indexOf('https://blogsphere.info/') !== 0) {
+          link.target = '_blank';
+          link.rel = 'noopener';
+        }
         item.appendChild(link);
         list.appendChild(item);
       });
