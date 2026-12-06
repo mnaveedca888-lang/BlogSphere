@@ -4598,3 +4598,218 @@ body.theme-dark .list-skeleton .skeleton-line {
     flex: 1 1 auto;
   }
 }
+
+/* BlogSphere Assistant widget (Dec 2026): floating chat button + panel. */
+.bs-assistant-button {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 9999;
+  width: 56px;
+  height: 56px;
+  border: none;
+  border-radius: 50%;
+  background: #1d3d8f;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(18, 38, 63, 0.28);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.bs-assistant-button:hover {
+  transform: scale(1.06);
+  box-shadow: 0 10px 24px rgba(18, 38, 63, 0.34);
+}
+.bs-assistant-button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.bs-assistant-panel {
+  position: fixed;
+  right: 20px;
+  bottom: 88px;
+  z-index: 9999;
+  width: min(360px, calc(100vw - 40px));
+  height: min(520px, calc(100vh - 120px));
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.bs-assistant-panel[hidden] {
+  display: none;
+}
+.bs-assistant-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 14px 12px;
+  background: #1d3d8f;
+  color: #ffffff;
+}
+.bs-assistant-header-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.bs-assistant-title {
+  display: block;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.bs-assistant-subtitle {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.85);
+}
+.bs-assistant-close {
+  flex: 0 0 auto;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 24px;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+}
+.bs-assistant-messages {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--bg);
+}
+.bs-assistant-bubble {
+  max-width: 88%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: break-word;
+}
+.bs-assistant-bubble p {
+  margin: 0 0 8px;
+}
+.bs-assistant-bubble p:last-child {
+  margin-bottom: 0;
+}
+.bs-assistant-bubble-user {
+  align-self: flex-end;
+  background: #1d3d8f;
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+.bs-assistant-bubble-assistant {
+  align-self: flex-start;
+  background: var(--panel-soft);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 4px;
+}
+.bs-assistant-sources-title {
+  margin: 10px 0 4px !important;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.bs-assistant-sources {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.bs-assistant-sources a {
+  color: var(--link);
+}
+.bs-assistant-typing {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 14px;
+}
+.bs-assistant-typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: bs-assistant-blink 1.2s infinite;
+}
+.bs-assistant-typing span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.bs-assistant-typing span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes bs-assistant-blink {
+  0%, 80%, 100% { opacity: 0.25; }
+  40% { opacity: 1; }
+}
+.bs-assistant-form {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.bs-assistant-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--input-bg);
+  color: var(--input-text);
+  font: inherit;
+  font-size: 14px;
+}
+.bs-assistant-input:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: 0;
+  border-color: var(--blue);
+}
+.bs-assistant-input:disabled {
+  opacity: 0.6;
+}
+.bs-assistant-send {
+  flex: 0 0 auto;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: #1d3d8f;
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.bs-assistant-send:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+@media (max-width: 640px) {
+  .bs-assistant-button {
+    right: 12px;
+    bottom: 12px;
+  }
+  .bs-assistant-panel {
+    right: 12px;
+    bottom: 80px;
+    width: calc(100vw - 24px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bs-assistant-button,
+  .bs-assistant-typing span {
+    animation: none;
+    transition: none;
+  }
+}
