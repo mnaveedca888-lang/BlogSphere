@@ -1467,3 +1467,209 @@ window.addEventListener('beforeunload', clearRelativeTimeRefreshTimer);
     }
   };
 })();
+
+// BlogSphere Assistant widget (Dec 2026): floating chat button + panel on
+// every public page. Talks to POST /api/assistant (Gemini free tier).
+// Nothing is stored: the conversation lives only in memory for this visit.
+(function () {
+  if (window.location.pathname.toLowerCase().indexOf('/admin') === 0) return;
+
+  var MAX_MESSAGE_LENGTH = 500;
+  var MAX_HISTORY_ENTRIES = 12;
+  var SETUP_MESSAGE = 'The BlogSphere assistant is being set up. Please check back soon.';
+  var BUSY_MESSAGE = 'The assistant is busy right now. Please try again in a minute.';
+  var ERROR_MESSAGE = 'Sorry, I could not answer that just now. Please try again shortly.';
+
+  var history = [];
+  var isWaiting = false;
+  var isConfigured = true;
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (typeof text === 'string') node.textContent = text;
+    return node;
+  }
+
+  // Floating button.
+  var button = el('button', 'bs-assistant-button');
+  button.type = 'button';
+  button.setAttribute('aria-label', 'Chat with BlogSphere Assistant');
+  button.setAttribute('aria-expanded', 'false');
+  button.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 5.94 2 10.8c0 2.78 1.44 5.14 3.66 6.72L5 21l3.68-2.05c1.05.29 2.17.45 3.32.45 5.52 0 10-3.94 10-8.6S17.52 2 12 2zm-2.2 7.5c-.83 0-1.5-.67-1.5-1.5S8.97 6.5 9.8 6.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4.4 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>';
+
+  // Chat panel.
+  var panel = el('div', 'bs-assistant-panel');
+  panel.hidden = true;
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-label', 'BlogSphere Assistant');
+
+  var header = el('div', 'bs-assistant-header');
+  var headerText = el('div', 'bs-assistant-header-text');
+  headerText.appendChild(el('strong', 'bs-assistant-title', 'BlogSphere Assistant'));
+  headerText.appendChild(el('span', 'bs-assistant-subtitle', 'Ask about any topic — I will find the right article for you.'));
+  var closeButton = el('button', 'bs-assistant-close', '×');
+  closeButton.type = 'button';
+  closeButton.setAttribute('aria-label', 'Close chat');
+  header.appendChild(headerText);
+  header.appendChild(closeButton);
+
+  var messages = el('div', 'bs-assistant-messages');
+  messages.setAttribute('aria-live', 'polite');
+
+  var form = el('form', 'bs-assistant-form');
+  var input = el('input', 'bs-assistant-input');
+  input.type = 'text';
+  input.maxLength = MAX_MESSAGE_LENGTH;
+  input.placeholder = 'Ask about any topic…';
+  input.setAttribute('aria-label', 'Your message');
+  input.autocomplete = 'off';
+  var sendButton = el('button', 'bs-assistant-send', 'Send');
+  sendButton.type = 'submit';
+  form.appendChild(input);
+  form.appendChild(sendButton);
+
+  panel.appendChild(header);
+  panel.appendChild(messages);
+  panel.appendChild(form);
+  document.body.appendChild(panel);
+  document.body.appendChild(button);
+
+  var hasWelcomed = false;
+  function showWelcome() {
+    if (hasWelcomed) return;
+    hasWelcomed = true;
+    addAssistantMessage(
+      'Hi! I am the BlogSphere Assistant. Ask me about technology, business, home decor, health and fitness, or making money online — and I will point you to the best article on the site.',
+      []
+    );
+  }
+
+  function scrollToBottom() {
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function addUserMessage(text) {
+    var bubble = el('div', 'bs-assistant-bubble bs-assistant-bubble-user', text);
+    messages.appendChild(bubble);
+    scrollToBottom();
+  }
+
+  function addAssistantMessage(text, sources) {
+    var bubble = el('div', 'bs-assistant-bubble bs-assistant-bubble-assistant');
+    var paragraphs = String(text).split(/\n+/).filter(function (part) {
+      return part.trim().length > 0;
+    });
+    if (!paragraphs.length) paragraphs = [String(text)];
+    paragraphs.forEach(function (part) {
+      bubble.appendChild(el('p', null, part.trim()));
+    });
+    if (sources && sources.length) {
+      var sourcesTitle = el('p', 'bs-assistant-sources-title', 'Read more:');
+      bubble.appendChild(sourcesTitle);
+      var list = el('ul', 'bs-assistant-sources');
+      sources.forEach(function (source) {
+        var item = document.createElement('li');
+        var link = document.createElement('a');
+        link.href = source.url;
+        link.textContent = source.title;
+        item.appendChild(link);
+        list.appendChild(item);
+      });
+      bubble.appendChild(list);
+    }
+    messages.appendChild(bubble);
+    scrollToBottom();
+  }
+
+  function showTyping() {
+    var typing = el('div', 'bs-assistant-bubble bs-assistant-bubble-assistant bs-assistant-typing');
+    typing.setAttribute('aria-label', 'Assistant is typing');
+    typing.appendChild(el('span'));
+    typing.appendChild(el('span'));
+    typing.appendChild(el('span'));
+    messages.appendChild(typing);
+    scrollToBottom();
+    return typing;
+  }
+
+  function setOpen(open) {
+    panel.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+    if (open) {
+      showWelcome();
+      input.focus();
+    }
+  }
+
+  button.addEventListener('click', function () {
+    setOpen(panel.hidden);
+  });
+  closeButton.addEventListener('click', function () {
+    setOpen(false);
+  });
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    if (isWaiting || !isConfigured) return;
+    var message = input.value.trim();
+    if (!message) return;
+    input.value = '';
+    addUserMessage(message);
+    history.push({ role: 'user', text: message });
+    if (history.length > MAX_HISTORY_ENTRIES) {
+      history = history.slice(-MAX_HISTORY_ENTRIES);
+    }
+    isWaiting = true;
+    input.disabled = true;
+    sendButton.disabled = true;
+    var typing = showTyping();
+    fetch('/api/assistant', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ message: message, history: history.slice(0, -1) })
+    })
+      .then(function (response) {
+        return response.json().then(function (data) {
+          return { status: response.status, data: data };
+        });
+      })
+      .then(function (result) {
+        typing.remove();
+        var data = result.data || {};
+        if (result.status === 503 && data.configured === false) {
+          isConfigured = false;
+          input.disabled = true;
+          sendButton.disabled = true;
+          input.placeholder = 'The assistant is being set up…';
+          addAssistantMessage(SETUP_MESSAGE, []);
+          return;
+        }
+        if (result.status === 429) {
+          addAssistantMessage(data.message || BUSY_MESSAGE, []);
+          return;
+        }
+        if (!data.ok || !data.reply) {
+          addAssistantMessage(data.message || ERROR_MESSAGE, []);
+          return;
+        }
+        addAssistantMessage(data.reply, data.sources || []);
+        history.push({ role: 'assistant', text: data.reply });
+        if (history.length > MAX_HISTORY_ENTRIES) {
+          history = history.slice(-MAX_HISTORY_ENTRIES);
+        }
+      })
+      .catch(function () {
+        typing.remove();
+        addAssistantMessage(ERROR_MESSAGE, []);
+      })
+      .finally(function () {
+        isWaiting = false;
+        if (isConfigured) {
+          input.disabled = false;
+          sendButton.disabled = false;
+          input.focus();
+        }
+      });
+  });
+})();
