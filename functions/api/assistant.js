@@ -193,11 +193,13 @@ async function callGemini(apiKey, model, systemInstruction, history, message, us
 }
 
 async function askGemini(apiKey, systemInstruction, history, message) {
-  // Try each model in order, grounded first and then plain. A model that is
-  // retired (404), busy (429) or overloaded (503) falls through to the next
-  // one — free-tier quotas and overload are per model, so a second model
-  // often has capacity when the first does not. A timeout stops the chain:
-  // waiting through four slow calls would keep the visitor hanging.
+  // Grounded attempts first on every model (the user asked for Google Search
+  // alongside the site's own articles), then plain attempts. A lite model may
+  // not support grounding, so a grounded failure must not stop the other
+  // model from being tried grounded. Free-tier quotas and overload are per
+  // model, so a second model often has capacity when the first does not.
+  // A timeout stops the chain: waiting through several slow calls would
+  // keep the visitor hanging.
   let lastError = null;
   for (const model of GEMINI_MODELS) {
     try {
@@ -205,8 +207,9 @@ async function askGemini(apiKey, systemInstruction, history, message) {
     } catch (error) {
       if (error && error.name === 'AbortError') throw error;
       lastError = error;
-      if (error && error.status === 404) continue; // retired model: next one
     }
+  }
+  for (const model of GEMINI_MODELS) {
     try {
       return await callGemini(apiKey, model, systemInstruction, history, message, false);
     } catch (error) {
