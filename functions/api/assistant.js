@@ -1,10 +1,13 @@
-// BlogSphere Assistant — Cloudflare Pages Function (v2).
-// POST /api/assistant { message, history }
+// BlogSphere Assistant — Cloudflare Pages Function (v3).
+// POST /api/assistant { message, history, context }
 // A short, site-grounded chat that proxies to Google Gemini (free tier).
 // The API key lives in the GEMINI_API_KEY Cloudflare env var and is never
 // exposed to the browser. Answers are grounded in TWO sources:
-//   1. the site's own published articles (fetched from /api/public-data?lite=1)
-//   2. Google Search, via Gemini's google_search grounding tool
+//   1. the site's own articles — the browser sends the most relevant ones
+//      (it already loads the post list on every page), so this function
+//      NEVER fetches the site's own API (a Pages Function must not call
+//      its own origin's Function routes).
+//   2. Google Search, via Gemini's google_search grounding tool.
 // Rate-limited per IP; short replies keep free-tier usage small.
 // Every failure returns JSON (with a stage marker for diagnosis) — the
 // function never throws an uncaught exception to the edge.
@@ -12,7 +15,6 @@
 const GEMINI_MODEL = 'gemini-2.0-flash';
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 const GEMINI_TIMEOUT_MS = 15000;
-const POSTS_FETCH_TIMEOUT_MS = 8000;
 const MAX_MESSAGE_LENGTH = 500;
 const MAX_HISTORY_TURNS = 6;
 const MAX_CONTEXT_POSTS = 6;
@@ -20,19 +22,7 @@ const MAX_SOURCES = 3;
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX = 10; // requests per IP per 10-minute window
 const GLOBAL_LIMIT_MAX = 200; // requests per isolate per window (quota guard)
-const POSTS_CACHE_TTL_MS = 10 * 60 * 1000;
 
-const STOPWORDS = new Set([
-  'what', 'which', 'where', 'when', 'whom', 'whose', 'about', 'there',
-  'their', 'theirs', 'these', 'those', 'this', 'that', 'with', 'from',
-  'into', 'your', 'yours', 'have', 'been', 'does', 'done', 'should',
-  'could', 'would', 'please', 'tell', 'know', 'want', 'need', 'like',
-  'best', 'more', 'much', 'many', 'some', 'also', 'than', 'then', 'them',
-  'they', 'will', 'just', 'very', 'really', 'article', 'articles', 'blog',
-  'post', 'posts', 'website', 'site'
-]);
-
-let postsCache = { at: 0, posts: [] };
 const rateLimits = new Map();
 let globalBucket = { count: 0, resetAt: 0 };
 
@@ -81,64 +71,22 @@ function checkGlobalLimit() {
   return true;
 }
 
-async function loadSitePosts(origin) {
-  const now = Date.now();
-  if (postsCache.posts.length && now - postsCache.at < POSTS_CACHE_TTL_MS) {
-    return postsCache.posts;
+function cleanContext(payload) {
+  const context = [];
+  if (!Array.isArray(payload.context)) return context;
+  for (const item of payload.context.slice(0, MAX_CONTEXT_POSTS)) {
+    if (!item || typeof item !== 'object') continue;
+    const title = text(item.title).slice(0, 200);
+    const slug = text(item.slug).slice(0, 200);
+    if (!title || !slug || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) continue;
+    context.push({
+      title,
+      slug,
+      excerpt: text(item.excerpt || '').slice(0, 220),
+      category: text(item.category || '').slice(0, 60)
+    });
   }
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), POSTS_FETCH_TIMEOUT_MS);
-    try {
-      const response = await fetch(`${origin}/api/public-data?lite=1`, {
-        headers: { Accept: 'application/json' },
-        signal: controller.signal
-      });
-      if (!response.ok) return postsCache.posts;
-      const data = await response.json();
-      const posts = Array.isArray(data.posts) ? data.posts : [];
-      const clean = posts
-        .filter(post => post && post.slug && post.title)
-        .map(post => ({
-          title: text(post.title),
-          slug: text(post.slug),
-          excerpt: text(post.excerpt || '').slice(0, 220),
-          category: text(post.category || '')
-        }));
-      if (clean.length) postsCache = { at: now, posts: clean };
-      return postsCache.posts;
-    } finally {
-      clearTimeout(timeout);
-    }
-  } catch {
-    return postsCache.posts;
-  }
-}
-
-function keywords(message) {
-  return text(message)
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .split(/\s+/)
-    .filter(word => word.length >= 4 && !STOPWORDS.has(word));
-}
-
-function findRelevantPosts(posts, message) {
-  const words = keywords(message);
-  if (!words.length || !posts.length) return [];
-  const scored = posts.map(post => {
-    const haystack = `${post.title} ${post.excerpt} ${post.category}`.toLowerCase();
-    let score = 0;
-    for (const word of words) {
-      if (haystack.includes(word)) score += word.length >= 6 ? 2 : 1;
-    }
-    return { post, score };
-  });
-  return scored
-    .filter(item => item.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, MAX_CONTEXT_POSTS)
-    .map(item => item.post);
+  return context;
 }
 
 function buildSystemInstruction(relevantPosts) {
@@ -293,10 +241,8 @@ export async function onRequest({ request, env }) {
       }
     }
 
-    stage = 'posts';
-    const origin = new URL(request.url).origin;
-    const posts = await loadSitePosts(origin);
-    const relevant = findRelevantPosts(posts, message);
+    stage = 'context';
+    const relevant = cleanContext(payload);
 
     stage = 'gemini';
     const { reply, grounding } = await askGemini(
