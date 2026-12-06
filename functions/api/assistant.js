@@ -194,24 +194,27 @@ async function callGemini(apiKey, model, systemInstruction, history, message, us
 
 async function askGemini(apiKey, systemInstruction, history, message) {
   // Grounded attempts first on every model (the user asked for Google Search
-  // alongside the site's own articles), then plain attempts. A lite model may
-  // not support grounding, so a grounded failure must not stop the other
-  // model from being tried grounded. Free-tier overload (503) and retirement
-  // (404) are per model, so the next model is worth trying — but a quota
-  // error (429) is project-wide: on 6 Dec 2026 both models answered 429
-  // together, so stop at once instead of burning the other model's attempts.
-  // A timeout stops the chain: waiting through several slow calls would
-  // keep the visitor hanging.
+  // alongside the site's own articles), then plain attempts. A grounded call
+  // failing must NEVER kill the question: on 6 Dec 2026 the grounded calls
+  // answered 429 while plain calls on the same models succeeded, so a
+  // grounded failure just means "answer without a web search". Only a 429
+  // from a PLAIN call means the project quota really is hit, and then the
+  // chain stops at once. Retirement (404) and overload (503) are per model,
+  // so the next model is worth trying. A timeout stops the chain.
   let lastError = null;
   for (const model of GEMINI_MODELS) {
-    for (const useGrounding of [true, false]) {
-      try {
-        return await callGemini(apiKey, model, systemInstruction, history, message, useGrounding);
-      } catch (error) {
-        if (error && error.name === 'AbortError') throw error;
-        lastError = error;
-        if (error && error.status === 429) throw error;
-      }
+    try {
+      return await callGemini(apiKey, model, systemInstruction, history, message, true);
+    } catch (error) {
+      if (error && error.name === 'AbortError') throw error;
+      lastError = error;
+    }
+    try {
+      return await callGemini(apiKey, model, systemInstruction, history, message, false);
+    } catch (error) {
+      if (error && error.name === 'AbortError') throw error;
+      lastError = error;
+      if (error && error.status === 429) throw error;
     }
   }
   throw lastError || new Error('Gemini request failed.');
