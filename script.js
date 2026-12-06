@@ -1484,6 +1484,45 @@ window.addEventListener('beforeunload', clearRelativeTimeRefreshTimer);
   var isWaiting = false;
   var isConfigured = true;
 
+  var ASSISTANT_STOPWORDS = {
+    what: 1, which: 1, where: 1, when: 1, about: 1, there: 1, their: 1,
+    these: 1, those: 1, this: 1, that: 1, with: 1, from: 1, into: 1,
+    your: 1, yours: 1, have: 1, been: 1, does: 1, done: 1, should: 1,
+    could: 1, would: 1, please: 1, tell: 1, know: 1, want: 1, need: 1,
+    like: 1, best: 1, more: 1, much: 1, many: 1, some: 1, also: 1,
+    than: 1, then: 1, them: 1, they: 1, will: 1, just: 1, very: 1,
+    really: 1, article: 1, articles: 1, blog: 1, post: 1, posts: 1,
+    website: 1, site: 1
+  };
+
+  // The page already loads the public post list into POSTS; pick the most
+  // relevant articles here and send them with the request, so the backend
+  // never has to fetch the site's own API from inside the Function.
+  function findRelevantSitePosts(message) {
+    if (typeof POSTS === 'undefined' || !POSTS || !POSTS.length) return [];
+    var words = String(message).toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(function (word) {
+      return word.length >= 4 && !ASSISTANT_STOPWORDS[word];
+    });
+    if (!words.length) return [];
+    var scored = POSTS.map(function (post) {
+      var haystack = ((post.title || '') + ' ' + (post.excerpt || '') + ' ' + (post.category || '')).toLowerCase();
+      var score = 0;
+      words.forEach(function (word) {
+        if (haystack.indexOf(word) !== -1) score += word.length >= 6 ? 2 : 1;
+      });
+      return { post: post, score: score };
+    }).filter(function (item) { return item.score > 0; });
+    scored.sort(function (a, b) { return b.score - a.score; });
+    return scored.slice(0, 6).map(function (item) {
+      return {
+        title: item.post.title,
+        slug: item.post.slug,
+        excerpt: (item.post.excerpt || '').slice(0, 220),
+        category: item.post.category || ''
+      };
+    });
+  }
+
   function el(tag, className, text) {
     var node = document.createElement(tag);
     if (className) node.className = className;
@@ -1631,7 +1670,7 @@ window.addEventListener('beforeunload', clearRelativeTimeRefreshTimer);
     fetch('/api/assistant', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ message: message, history: history.slice(0, -1) })
+      body: JSON.stringify({ message: message, history: history.slice(0, -1), context: findRelevantSitePosts(message) })
     })
       .then(function (response) {
         return response.json().then(function (data) {
