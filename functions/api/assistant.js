@@ -1,11 +1,13 @@
-// BlogSphere Assistant — Cloudflare Pages Function.
+// BlogSphere Assistant — Cloudflare Pages Function (v2).
 // POST /api/assistant { message, history }
 // A short, site-grounded chat that proxies to Google Gemini (free tier).
 // The API key lives in the GEMINI_API_KEY Cloudflare env var and is never
-// exposed to the browser. Answers are grounded in the site's own published
-// articles (fetched from /api/public-data?lite=1) so the assistant can
-// recommend the right article with a link instead of inventing facts.
+// exposed to the browser. Answers are grounded in TWO sources:
+//   1. the site's own published articles (fetched from /api/public-data?lite=1)
+//   2. Google Search, via Gemini's google_search grounding tool
 // Rate-limited per IP; short replies keep free-tier usage small.
+// Every failure returns JSON (with a stage marker for diagnosis) — the
+// function never throws an uncaught exception to the edge.
 
 const GEMINI_MODEL = 'gemini-2.0-flash';
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
@@ -148,7 +150,8 @@ function buildSystemInstruction(relevantPosts) {
   return [
     'You are the BlogSphere Assistant, a friendly helper on the BlogSphere blog (blogsphere.info), a UK blog covering Technology, Business, Home Decor, Health & Fitness and Make Money Online.',
     'Answer in simple UK English. Keep answers short: 2 to 4 short paragraphs at most, then stop.',
-    'Use the BlogSphere articles below as your first source. When one fits the question, recommend it by name and include its link.',
+    'You have two sources: the BlogSphere articles below, and Google Search results (used automatically for current or external information). Prefer the BlogSphere articles when one fits the question, and recommend it by name with its link.',
+    'When you use a Google Search result, say where the information comes from and do not present it as BlogSphere content.',
     'Never invent prices, dates, statistics, product details or facts. If you do not know something, say so plainly and suggest the closest article instead.',
     'Do not give personal medical, financial or legal advice. For health or money questions, give general information only and point to the relevant article or suggest speaking to a qualified professional.',
     'BlogSphere articles for context:',
@@ -156,7 +159,28 @@ function buildSystemInstruction(relevantPosts) {
   ].join('\n');
 }
 
-async function askGemini(apiKey, systemInstruction, history, message) {
+function extractReply(data) {
+  const candidate = data
+    && Array.isArray(data.candidates)
+    && data.candidates[0] ? data.candidates[0] : null;
+  if (!candidate) return { reply: '', grounding: [] };
+  const parts = candidate.content && Array.isArray(candidate.content.parts)
+    ? candidate.content.parts : [];
+  const reply = parts
+    .map(part => (part && typeof part.text === 'string' ? part.text : ''))
+    .join('')
+    .trim();
+  const chunks = candidate.groundingMetadata
+    && Array.isArray(candidate.groundingMetadata.groundingChunks)
+    ? candidate.groundingMetadata.groundingChunks : [];
+  const grounding = chunks
+    .map(chunk => (chunk && chunk.web ? chunk.web : null))
+    .filter(web => web && typeof web.uri === 'string' && web.uri.startsWith('http'))
+    .map(web => ({ title: text(web.title || web.uri), url: web.uri }));
+  return { reply, grounding };
+}
+
+async function callGemini(apiKey, systemInstruction, history, message, useGrounding) {
   const contents = [];
   for (const turn of history) {
     contents.push({
@@ -165,6 +189,13 @@ async function askGemini(apiKey, systemInstruction, history, message) {
     });
   }
   contents.push({ role: 'user', parts: [{ text: message }] });
+
+  const body = {
+    systemInstruction: { parts: [{ text: systemInstruction }] },
+    contents,
+    generationConfig: { temperature: 0.7, maxOutputTokens: 600 }
+  };
+  if (useGrounding) body.tools = [{ google_search: {} }];
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
@@ -175,11 +206,7 @@ async function askGemini(apiKey, systemInstruction, history, message) {
         'x-goog-api-key': apiKey,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemInstruction }] },
-        contents,
-        generationConfig: { temperature: 0.7, maxOutputTokens: 600 }
-      }),
+      body: JSON.stringify(body),
       signal: controller.signal
     });
 
@@ -189,91 +216,110 @@ async function askGemini(apiKey, systemInstruction, history, message) {
       throw error;
     }
     if (!response.ok) {
-      throw new Error(`Gemini API request failed with HTTP ${response.status}.`);
+      const error = new Error(`Gemini API request failed with HTTP ${response.status}.`);
+      error.status = response.status;
+      throw error;
     }
     const data = await response.json();
-    const parts = data
-      && Array.isArray(data.candidates)
-      && data.candidates[0]
-      && data.candidates[0].content
-      && Array.isArray(data.candidates[0].content.parts)
-      ? data.candidates[0].content.parts : [];
-    const reply = parts
-      .map(part => (part && typeof part.text === 'string' ? part.text : ''))
-      .join('')
-      .trim();
+    const { reply, grounding } = extractReply(data);
     if (!reply) throw new Error('Gemini returned an empty reply.');
-    return reply;
+    return { reply, grounding };
   } finally {
     clearTimeout(timeout);
   }
 }
 
+async function askGemini(apiKey, systemInstruction, history, message) {
+  try {
+    return await callGemini(apiKey, systemInstruction, history, message, true);
+  } catch (error) {
+    // Grounding is not available for every key/model: fall back to a plain
+    // ungrounded call instead of failing the whole chat.
+    if (error && error.status === 429) throw error;
+    if (error && error.name === 'AbortError') throw error;
+    return callGemini(apiKey, systemInstruction, history, message, false);
+  }
+}
+
 export async function onRequest({ request, env }) {
-  if (request.method !== 'POST') {
-    return jsonResponse(405, { ok: false, message: 'Method not allowed.' });
-  }
-
-  const apiKey = String(env.GEMINI_API_KEY || env.GOOGLE_API_KEY || '').trim();
-  if (!apiKey) {
-    return jsonResponse(503, {
-      ok: false,
-      configured: false,
-      message: 'The BlogSphere assistant is being set up. Please check back soon.'
-    });
-  }
-
-  if (!checkRateLimit(`ip:${clientIp(request)}`, RATE_LIMIT_MAX)
-    || !checkGlobalLimit()) {
-    return jsonResponse(429, {
-      ok: false,
-      message: 'You have sent a lot of messages in a short time. Please wait a few minutes and try again.'
-    });
-  }
-
-  let payload = {};
+  let stage = 'start';
   try {
-    const parsed = await request.json();
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-      payload = parsed;
+    if (request.method !== 'POST') {
+      return jsonResponse(405, { ok: false, message: 'Method not allowed.' });
     }
-  } catch {
-    payload = {};
-  }
 
-  const message = text(payload.message);
-  if (!message || message.length > MAX_MESSAGE_LENGTH) {
-    return jsonResponse(400, { ok: false, message: 'Please send a message of up to 500 characters.' });
-  }
-
-  const history = [];
-  if (Array.isArray(payload.history)) {
-    for (const turn of payload.history.slice(-MAX_HISTORY_TURNS * 2)) {
-      if (!turn || typeof turn !== 'object') continue;
-      const role = turn.role === 'assistant' ? 'assistant' : 'user';
-      const turnText = text(turn.text).slice(0, 1000);
-      if (turnText) history.push({ role, text: turnText });
+    stage = 'key';
+    const apiKey = String(env.GEMINI_API_KEY || env.GOOGLE_API_KEY || '').trim();
+    if (!apiKey) {
+      return jsonResponse(503, {
+        ok: false,
+        configured: false,
+        message: 'The BlogSphere assistant is being set up. Please check back soon.'
+      });
     }
-  }
 
-  try {
+    stage = 'rate-limit';
+    if (!checkRateLimit(`ip:${clientIp(request)}`, RATE_LIMIT_MAX)
+      || !checkGlobalLimit()) {
+      return jsonResponse(429, {
+        ok: false,
+        message: 'You have sent a lot of messages in a short time. Please wait a few minutes and try again.'
+      });
+    }
+
+    stage = 'parse';
+    let payload = {};
+    try {
+      const parsed = await request.json();
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        payload = parsed;
+      }
+    } catch {
+      payload = {};
+    }
+
+    const message = text(payload.message);
+    if (!message || message.length > MAX_MESSAGE_LENGTH) {
+      return jsonResponse(400, { ok: false, message: 'Please send a message of up to 500 characters.' });
+    }
+
+    const history = [];
+    if (Array.isArray(payload.history)) {
+      for (const turn of payload.history.slice(-MAX_HISTORY_TURNS * 2)) {
+        if (!turn || typeof turn !== 'object') continue;
+        const role = turn.role === 'assistant' ? 'assistant' : 'user';
+        const turnText = text(turn.text).slice(0, 1000);
+        if (turnText) history.push({ role, text: turnText });
+      }
+    }
+
+    stage = 'posts';
     const origin = new URL(request.url).origin;
     const posts = await loadSitePosts(origin);
     const relevant = findRelevantPosts(posts, message);
-    const reply = await askGemini(
+
+    stage = 'gemini';
+    const { reply, grounding } = await askGemini(
       apiKey,
       buildSystemInstruction(relevant),
       history,
       message
     );
-    return jsonResponse(200, {
-      ok: true,
-      reply,
-      sources: relevant.slice(0, MAX_SOURCES).map(post => ({
-        title: post.title,
-        url: `https://blogsphere.info/${post.slug}/`
-      }))
-    });
+
+    stage = 'respond';
+    const siteSources = relevant.slice(0, MAX_SOURCES).map(post => ({
+      title: post.title,
+      url: `https://blogsphere.info/${post.slug}/`
+    }));
+    const seen = new Set(siteSources.map(source => source.url));
+    const sources = [...siteSources];
+    for (const source of grounding) {
+      if (sources.length >= MAX_SOURCES) break;
+      if (seen.has(source.url)) continue;
+      seen.add(source.url);
+      sources.push(source);
+    }
+    return jsonResponse(200, { ok: true, reply, sources });
   } catch (error) {
     if (error && error.status === 429) {
       return jsonResponse(429, {
@@ -281,7 +327,11 @@ export async function onRequest({ request, env }) {
         message: 'The assistant is busy right now. Please try again in a minute.'
       });
     }
-    console.error('BlogSphere assistant failed:', error instanceof Error ? error.message : 'Unknown assistant error.');
-    return jsonResponse(502, { ok: false, message: 'The assistant could not answer right now. Please try again shortly.' });
+    console.error(`BlogSphere assistant failed at stage ${stage}:`, error instanceof Error ? error.message : 'Unknown assistant error.');
+    return jsonResponse(502, {
+      ok: false,
+      stage,
+      message: 'The assistant could not answer right now. Please try again shortly.'
+    });
   }
 }
