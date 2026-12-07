@@ -1,4 +1,7 @@
-// BlogSphere Assistant — Cloudflare Pages Function (v3).
+// BlogSphere Assistant — Cloudflare Pages Function (v3.1, date fix).
+// v3.1: injects the server's current date/time (Asia/Karachi) into every
+// prompt, and tells the model honestly whether the grounded (live-search)
+// call succeeded — so a plain fallback no longer claims it can browse.
 // POST /api/assistant { message, history, context }
 // A short, site-grounded chat that proxies to Google Gemini (free tier).
 // The API key lives in the GEMINI_API_KEY Cloudflare env var and is never
@@ -92,7 +95,7 @@ function cleanContext(payload) {
   return context;
 }
 
-function buildSystemInstruction(relevantPosts) {
+function buildSystemInstruction(relevantPosts, todayText, searchAvailable) {
   const context = relevantPosts.length
     ? relevantPosts
         .map(post => `- "${post.title}" (${post.category || 'BlogSphere'}): ${post.excerpt} — https://blogsphere.info/${post.slug}/`)
@@ -100,8 +103,12 @@ function buildSystemInstruction(relevantPosts) {
     : 'No closely matching BlogSphere article was found for this question.';
   return [
     'You are the BlogSphere Assistant, a friendly helper on the BlogSphere blog (blogsphere.info), a UK blog covering Technology, Business, Home Decor, Health & Fitness and Make Money Online.',
+    `Today is ${todayText}. Use this date when the user asks what today is, what day it is, or about current events — do not say you do not know the date.`,
+    searchAvailable
+      ? 'Google Search results are available in this answer (used automatically for current or external information).'
+      : 'Live web search is UNAVAILABLE for this answer, so do not claim you can browse the live web or check current events in real time. Answer from the BlogSphere articles and your general knowledge. If the user asks for very fresh news, say plainly that live search is unavailable right now and point them to the closest article. You also cannot access the user\'s personal calendar — say so plainly if asked.',
     'Answer in simple UK English. Keep answers short: 2 to 4 short paragraphs at most, then stop.',
-    'You have two sources: the BlogSphere articles below, and Google Search results (used automatically for current or external information). Prefer the BlogSphere articles when one fits the question, and recommend it by name with its link.',
+    searchAvailable ? 'You have two sources: the BlogSphere articles below, and Google Search results (used automatically for current or external information). Prefer the BlogSphere articles when one fits the question, and recommend it by name with its link.' : 'Your sources are the BlogSphere articles below and your general knowledge. Prefer the BlogSphere articles when one fits the question, and recommend it by name with its link.',
     'When you use a Google Search result, say where the information comes from and do not present it as BlogSphere content.',
     'Never invent prices, dates, statistics, product details or facts. If you do not know something, say so plainly and suggest the closest article instead.',
     'Do not give personal medical, financial or legal advice. For health or money questions, give general information only and point to the relevant article or suggest speaking to a qualified professional.',
@@ -192,7 +199,7 @@ async function callGemini(apiKey, model, systemInstruction, history, message, us
   }
 }
 
-async function askGemini(apiKey, systemInstruction, history, message) {
+async function askGemini(apiKey, relevantPosts, todayText, history, message) {
   // Grounded attempts first on every model (the user asked for Google Search
   // alongside the site's own articles), then plain attempts. A grounded call
   // failing must NEVER kill the question: on 6 Dec 2026 the grounded calls
@@ -204,13 +211,13 @@ async function askGemini(apiKey, systemInstruction, history, message) {
   let lastError = null;
   for (const model of GEMINI_MODELS) {
     try {
-      return await callGemini(apiKey, model, systemInstruction, history, message, true);
+      return await callGemini(apiKey, model, buildSystemInstruction(relevantPosts, todayText, true), history, message, true);
     } catch (error) {
       if (error && error.name === 'AbortError') throw error;
       lastError = error;
     }
     try {
-      return await callGemini(apiKey, model, systemInstruction, history, message, false);
+      return await callGemini(apiKey, model, buildSystemInstruction(relevantPosts, todayText, false), history, message, false);
     } catch (error) {
       if (error && error.name === 'AbortError') throw error;
       lastError = error;
@@ -276,9 +283,11 @@ export async function onRequest({ request, env }) {
     const relevant = cleanContext(payload);
 
     stage = 'gemini';
+    const todayText = new Date().toLocaleString('en-GB', { timeZone: 'Asia/Karachi', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
     const { reply, grounding } = await askGemini(
       apiKey,
-      buildSystemInstruction(relevant),
+      relevant,
+      todayText,
       history,
       message
     );
