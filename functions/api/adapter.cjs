@@ -17,6 +17,7 @@ const handlers = {
   '/api/health': require('../../netlify/functions/api-health').handler,
   '/api/posts': require('../../netlify/functions/api-posts').handler,
   '/api/public-data': require('../../netlify/functions/api-public-data').handler,
+  '/api/rankyak-webhook': require('../../netlify/functions/api-rankyak-webhook').handler,
   '/api/session': require('../../netlify/functions/api-session').handler
 };
 
