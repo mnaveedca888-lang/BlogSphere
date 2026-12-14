@@ -2722,7 +2722,7 @@ function generateHomePage(template, posts, counts) {
     html = mustReplacePattern(
       html,
       /(<h2><a href="[^"]+">[^<]+<\/a><\/h2>\s*)<p><\/p>/,
-      `$1<p>${escapeHtml(hero.summary || hero.excerpt || '')}</p>`,
+      `<h2><a href="${getArticleHref(hero)}">${escapeHtml(hero.title)}</a></h2>\n              <p>${escapeHtml(hero.summary || hero.excerpt || '')}</p>`,
       'hero summary'
     );
     html = mustReplacePattern(
