@@ -637,12 +637,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://blogsphere.info/how-to-register-as-sole-trader-uk/</loc>
-    <lastmod>2026-11-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://blogsphere.info/sole-trader-vs-limited-company-uk/</loc>
     <lastmod>2026-11-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -999,6 +993,12 @@
   <url>
     <loc>https://blogsphere.info/fibre-maxxing-uk-guide/</loc>
     <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://blogsphere.info/registration-self-employed/</loc>
+    <lastmod>2026-12-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
