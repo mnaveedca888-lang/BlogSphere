@@ -60,7 +60,6 @@ const STATIC_PAGES = [
   { loc: '/Health-Tools', changefreq: 'weekly', priority: '0.8' },
   { loc: '/tax-calculator-uk/', changefreq: 'monthly', priority: '0.9' },
   { loc: '/hmrc-tax-calculator/', changefreq: 'monthly', priority: '0.9' },
-  { loc: '/personal-finance-calculators/', changefreq: 'monthly', priority: '0.9' },
   { loc: '/about', changefreq: 'yearly', priority: '0.5' },
   { loc: '/contact', changefreq: 'yearly', priority: '0.5' },
   { loc: '/privacy-policy', changefreq: 'yearly', priority: '0.5' },
@@ -79,8 +78,7 @@ const STATIC_LASTMOD_OVERRIDES = {
   '/disclaimer': '2026-12-01',
   '/author/abdul-daim/': '2026-12-01',
   '/tax-calculator-uk/': '2026-12-15',
-  '/hmrc-tax-calculator/': '2026-12-15',
-  '/personal-finance-calculators/': '2026-12-15'
+  '/hmrc-tax-calculator/': '2026-12-15'
 };
 
 // Build-time article updates that genuinely change the generated page even
