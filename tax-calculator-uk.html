@@ -29,17 +29,28 @@
 ]}
 </script>
 <style>
-body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f6f7fb;color:#17202b;line-height:1.65}
+body{font-family:'Segoe UI',Arial,Helvetica,sans-serif;margin:0;background:#f6f7fb;color:#17202b;line-height:1.65}
 header{background:#101828;color:#fff;padding:14px 20px}header a{color:#fff;text-decoration:none;font-weight:700;margin-right:16px}header nav a{font-weight:400;font-size:14px}
 main{max-width:920px;margin:0 auto;padding:24px 18px 60px}
 h1{font-size:34px;line-height:1.2}h2{margin-top:34px}
-.tool{background:#fff;border:1px solid #dfe3ea;border-radius:16px;padding:22px;box-shadow:0 8px 30px rgba(16,24,40,.08)}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.tab{padding:10px 14px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-size:15px}
-.tab.active{background:#175cd3;color:#fff;border-color:#175cd3}
-label{font-weight:700}input{width:100%;box-sizing:border-box;padding:14px;font-size:18px;border:1px solid #cbd5e1;border-radius:10px;margin:8px 0 16px}
-.result{background:#eef4ff;border-radius:12px;padding:16px;font-size:17px}.result b{color:#0b3b8f}
-table{width:100%;border-collapse:collapse;background:#fff}th,td{border:1px solid #dfe3ea;padding:10px;text-align:left}
+".tool{background:#fff;border:1px solid #dfe3ea;border-radius:20px;padding:26px;box-shadow:0 16px 40px rgba(16,24,40,.12);margin:26px 0}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px}
+.tab{padding:14px 10px;border-radius:14px;border:2px solid #d0d5dd;background:#f9fafb;cursor:pointer;font-size:15px;font-weight:700;color:#344054;transition:all .15s}
+.tab:hover{border-color:#175cd3;color:#175cd3}
+.tab.active{background:#175cd3;color:#fff;border-color:#175cd3;box-shadow:0 8px 20px rgba(23,92,211,.35)}
+label{font-weight:700;font-size:15px}
+.inputwrap{display:flex;align-items:center;border:2px solid #d0d5dd;border-radius:14px;margin:8px 0 8px;overflow:hidden;background:#fff}
+.inputwrap:focus-within{border-color:#175cd3;box-shadow:0 0 0 4px rgba(23,92,211,.15)}
+.inputwrap span{padding:0 6px 0 16px;font-size:22px;font-weight:800;color:#175cd3}
+input{flex:1;border:0;outline:0;padding:16px 12px;font-size:24px;font-weight:700;color:#101828;width:100%;box-sizing:border-box}
+input[type=range]{width:100%;accent-color:#175cd3;margin:4px 0 18px;padding:0}
+.result{background:linear-gradient(135deg,#0b3b8f,#175cd3);color:#fff;border-radius:16px;padding:20px;font-size:16px}
+.result .big{font-size:34px;font-weight:800;line-height:1.2}
+.result .row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.22)}
+.result .row:last-child{border-bottom:0}
+.bar{height:12px;background:rgba(255,255,255,.25);border-radius:999px;overflow:hidden;margin:12px 0 4px}
+.bar i{display:block;height:100%;background:#32d583;border-radius:999px;transition:width .25s}
+.copybtn{margin-top:14px;background:#fff;color:#0b3b8f;border:0;font-weight:800;padding:11px 18px;border-radius:999px;cursor:pointer;font-size:15px}
 .note{font-size:14px;color:#475467}.crumb{font-size:14px;color:#475467}.crumb a{color:#175cd3}
 footer{background:#101828;color:#d0d5dd;padding:24px;text-align:center}footer a{color:#fff}
 </style>
@@ -54,14 +65,16 @@ footer{background:#101828;color:#d0d5dd;padding:24px;text-align:center}footer a{
 
 <section class="tool" aria-label="UK tax calculator tool">
 <div class="tabs" role="tablist">
-<button class="tab active" data-tab="salary">Salary Tax Calculator</button>
-<button class="tab" data-tab="self">Self-Employed Tax Calculator</button>
-<button class="tab" data-tab="vat">VAT Calculator</button>
-<button class="tab" data-tab="corp">Corporation Tax Calculator</button>
+<button class="tab active" data-tab="salary">💼 Salary Tax</button>
+<button class="tab" data-tab="self">🧾 Self-Employed Tax</button>
+<button class="tab" data-tab="vat">🧮 VAT Calculator</button>
+<button class="tab" data-tab="corp">🏢 Corporation Tax</button>
 </div>
-<label id="amt-label" for="amt">Gross salary per year (£)</label>
-<input id="amt" type="number" min="0" step="any" value="35000" inputmode="decimal">
+<label id="amt-label" for="amt">Gross salary per year</label>
+<div class="inputwrap"><span>£</span><input id="amt" type="number" min="0" step="any" value="35000" inputmode="decimal" aria-label="Amount in pounds"></div>
+<input id="slider" type="range" min="0" max="150000" step="500" value="35000" aria-label="Adjust amount">
 <div class="result" id="out" aria-live="polite"></div>
+<button class="copybtn" id="copy" type="button">Copy result</button>
 <p class="note">Estimate only. Scotland has different Income Tax rates and bands. Pension contributions, student loans, benefits in kind and tax code changes are not included.</p>
 </section>
 
@@ -115,19 +128,27 @@ footer{background:#101828;color:#d0d5dd;padding:24px;text-align:center}footer a{
 <script>
 (function(){
 var tab='salary';
-var labels={salary:'Gross salary per year (£)',self:'Self-employed profit per year (£)',vat:'Amount (£) — VAT added and removed below',corp:'Company profit per year (£)'};
+var labels={salary:'Gross salary per year',self:'Self-employed profit per year',vat:'Amount — VAT added and removed below',corp:'Company profit per year'};
 function money(n){return '£'+n.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function incomeTax(income){var pa=12570;if(income>100000){pa=Math.max(0,12570-Math.floor((income-100000)/2));}var rest=Math.max(0,income-pa),tax=0;var bands=[[50270-pa,0.20],[125140-50270,0.40],[Infinity,0.45]];for(var i=0;i<bands.length;i++){var x=Math.min(rest,bands[i][0]);tax+=x*bands[i][1];rest-=x;if(rest<=0)break;}return tax;}
 function ni(income,main){return Math.max(0,Math.min(income,50270)-12570)*main+Math.max(0,income-50270)*0.02;}
+function row(k,v){return '<div class="row"><span>'+k+'</span><b>'+v+'</b></div>';}
 function calc(){var v=parseFloat(document.getElementById('amt').value)||0,h='';
-if(tab==='salary'){var t=incomeTax(v),n=ni(v,0.08),take=v-t-n;h='Income Tax: <b>'+money(t)+'</b><br>National Insurance: <b>'+money(n)+'</b><br>Take-home pay per year: <b>'+money(take)+'</b><br>Take-home pay per month: <b>'+money(take/12)+'</b>';}
-else if(tab==='self'){var t2=incomeTax(v),n2=ni(v,0.06);h='Income Tax: <b>'+money(t2)+'</b><br>Class 4 National Insurance: <b>'+money(n2)+'</b><br>Total tax bill: <b>'+money(t2+n2)+'</b><br>Profit after tax: <b>'+money(v-t2-n2)+'</b>';}
-else if(tab==='vat'){h='Add 20% VAT: <b>'+money(v*1.2)+'</b> (VAT '+money(v*0.2)+')<br>Remove 20% VAT: <b>'+money(v/1.2)+'</b> (VAT inside '+money(v-v/1.2)+')<br>Add 5% VAT: <b>'+money(v*1.05)+'</b> (VAT '+money(v*0.05)+')';}
-else{var tax,rate;if(v<=50000){rate='19% small profits rate';tax=v*0.19;}else if(v>=250000){rate='25% main rate';tax=v*0.25;}else{rate='Marginal relief band';tax=v*0.25-(250000-v)*0.015;}tax=Math.max(0,tax);h='Rate: <b>'+rate+'</b><br>Corporation Tax: <b>'+money(tax)+'</b><br>Effective rate: <b>'+(v>0?(tax/v*100).toFixed(2):'0.00')+'%</b><br>Profit after tax: <b>'+money(v-tax)+'</b>';}
+if(tab==='salary'){var t=incomeTax(v),n=ni(v,0.08),take=v-t-n,pct=v>0?take/v*100:0;
+h='<div>Take-home pay per year</div><div class="big">'+money(take)+'</div><div class="bar"><i style="width:'+pct.toFixed(1)+'%"></i></div><div style="font-size:13px;opacity:.9">You keep '+pct.toFixed(1)+'% of your salary</div>'+row('Take-home per month',money(take/12))+row('Income Tax',money(t))+row('National Insurance',money(n));}
+else if(tab==='self'){var t2=incomeTax(v),n2=ni(v,0.06),keep=v-t2-n2,pct2=v>0?keep/v*100:0;
+h='<div>Total tax bill</div><div class="big">'+money(t2+n2)+'</div><div class="bar"><i style="width:'+pct2.toFixed(1)+'%"></i></div><div style="font-size:13px;opacity:.9">You keep '+pct2.toFixed(1)+'% of your profit</div>'+row('Income Tax',money(t2))+row('Class 4 National Insurance',money(n2))+row('Profit after tax',money(keep))+row('Save per month for tax',money((t2+n2)/12));}
+else if(tab==='vat'){h='<div>Price including 20% VAT</div><div class="big">'+money(v*1.2)+'</div>'+row('VAT amount (20%)',money(v*0.2))+row('Remove 20% VAT from '+money(v),money(v/1.2))+row('VAT inside that price',money(v-v/1.2))+row('Add 5% VAT instead',money(v*1.05));}
+else{var tax,rate;if(v<=50000){rate='19% small profits rate';tax=v*0.19;}else if(v>=250000){rate='25% main rate';tax=v*0.25;}else{rate='Marginal relief band';tax=v*0.25-(250000-v)*0.015;}tax=Math.max(0,tax);
+h='<div>Corporation Tax</div><div class="big">'+money(tax)+'</div>'+row('Rate',rate)+row('Effective rate',(v>0?(tax/v*100).toFixed(2):'0.00')+'%')+row('Profit after tax',money(v-tax));}
 document.getElementById('out').innerHTML=h;}
 var tabs=document.querySelectorAll('.tab');
 tabs.forEach(function(b){b.addEventListener('click',function(){tab=b.getAttribute('data-tab');tabs.forEach(function(x){x.classList.remove('active');});b.classList.add('active');document.getElementById('amt-label').textContent=labels[tab];calc();});});
-document.getElementById('amt').addEventListener('input',calc);calc();
+var amt=document.getElementById('amt'),slider=document.getElementById('slider');
+amt.addEventListener('input',function(){slider.value=Math.min(150000,parseFloat(amt.value)||0);calc();});
+slider.addEventListener('input',function(){amt.value=slider.value;calc();});
+document.getElementById('copy').addEventListener('click',function(){var txt=document.getElementById('out').innerText+' — via BlogSphere UK Tax Calculator https://blogsphere.info/tax-calculator-uk/';if(navigator.clipboard){navigator.clipboard.writeText(txt);}this.textContent='Copied ✓';var b=this;setTimeout(function(){b.textContent='Copy result';},1800);});
+calc();
 })();
 </script>
 </body>
