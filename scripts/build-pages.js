@@ -117,7 +117,8 @@ const STATIC_PAGES = [
   { file: 'terms-and-conditions.html', dir: 'terms-and-conditions' },
   { file: 'disclaimer.html', dir: 'disclaimer' },
   { file: 'editorial-policy.html', dir: 'editorial-policy' },
-  { file: 'Health-Tools.html', dir: 'Health-Tools' }
+  { file: 'Health-Tools.html', dir: 'Health-Tools' },
+  { file: 'tax-calculator-uk.html', dir: 'tax-calculator-uk' }
 ];
 
 const redirects = [
@@ -156,6 +157,7 @@ const redirects = [
   '/how-to-register-as-sole-trader-uk/ https://blogsphere.info/registration-self-employed/ 301',
   '/google-business-profile-uk-small-business https://blogsphere.info/google-profile-for-business/ 301',
   '/google-business-profile-uk-small-business/ https://blogsphere.info/google-profile-for-business/ 301',
+  '/tax-calculator-uk.html /tax-calculator-uk/ 301',
 ].join('\n') + '\n';
 
 const baseHeaders = [
