@@ -78,6 +78,97 @@ footer{background:#101828;color:#d0d5dd;padding:24px;text-align:center}footer a{
 <p class="note">Estimate only. Scotland has different Income Tax rates and bands. Pension contributions, student loans, benefits in kind and tax code changes are not included.</p>
 </section>
 
+<h2>Personal Finance Calculators</h2>
+<p>More free UK personal finance tools, using the same GOV.UK 2026/27 rates checked in December 2026: Take-Home Pay, HMRC Tax Calculator, PAYE Calculator, Pension Calculator, Child Benefit, Childcare Costs, National Insurance, Bonus Tax, Student Loan Repayment, Tax Code Matrix and Salary Sacrifice.</p>
+<section class="tool" aria-label="Personal finance calculators">
+<div class="tabs" id="pf-tabs">
+<button class="tab active" data-pf="takehome">Take-Home Pay</button>
+<button class="tab" data-pf="hmrc">HMRC Tax Calculator</button>
+<button class="tab" data-pf="paye">PAYE Calculator</button>
+<button class="tab" data-pf="pension">Pension Calculator</button>
+<button class="tab" data-pf="childbenefit">Child Benefit</button>
+<button class="tab" data-pf="childcare">Childcare Costs</button>
+<button class="tab" data-pf="ni">National Insurance</button>
+<button class="tab" data-pf="bonus">Bonus Tax</button>
+<button class="tab" data-pf="student">Student Loan Repayment</button>
+<button class="tab" data-pf="taxcode">Tax Code Matrix</button>
+<button class="tab" data-pf="sacrifice">Salary Sacrifice</button>
+</div>
+<label for="pf-salary">Salary / income per year</label>
+<div class="inputwrap"><span>£</span><input id="pf-salary" type="number" min="0" value="35000" inputmode="decimal"></div>
+<label for="pf-extra" id="pf-extra-label">Extra amount (bonus, sacrifice or monthly childcare)</label>
+<div class="inputwrap"><span>£</span><input id="pf-extra" type="number" min="0" value="5000" inputmode="decimal"></div>
+<label for="pf-children">Number of children (Child Benefit / Childcare)</label>
+<div class="inputwrap"><span>#</span><input id="pf-children" type="number" min="0" max="10" value="2" inputmode="numeric"></div>
+<label for="pf-plan">Student loan plan</label>
+<div class="inputwrap"><span>🎓</span><select id="pf-plan" style="flex:1;border:0;outline:0;padding:16px 12px;font-size:17px;font-weight:700;background:#fff">
+<option value="26900,0.09">Plan 1 — 9% above £26,900</option>
+<option value="29385,0.09" selected>Plan 2 — 9% above £29,385</option>
+<option value="33795,0.09">Plan 4 — 9% above £33,795</option>
+<option value="25000,0.09">Plan 5 — 9% above £25,000</option>
+<option value="21000,0.06">Postgraduate — 6% above £21,000</option>
+</select></div>
+<label for="pf-code">Your tax code (Tax Code Matrix)</label>
+<div class="inputwrap"><span>🏷️</span><input id="pf-code" type="text" value="1257L" style="text-transform:uppercase"></div>
+<div class="result" id="pf-out" aria-live="polite"></div>
+<p class="note">2026/27 rates checked against GOV.UK in December 2026. Child Benefit £27.05/week eldest child, £17.90 each additional child, High Income Child Benefit Charge 1% per £200 over £60,000. Tax-Free Childcare adds £2 per £8 paid in, up to £2,000 a year per child. Auto-enrolment pension minimum 8% of qualifying earnings between £6,240 and £50,270. Estimates only, not financial advice.</p>
+</section>
+<h3>Tax Code Matrix: what your code means</h3>
+<table><tr><th>Tax code</th><th>Meaning</th></tr>
+<tr><td>1257L</td><td>Standard Personal Allowance £12,570</td></tr>
+<tr><td>BR</td><td>All income taxed at basic rate 20%, no allowance</td></tr>
+<tr><td>D0</td><td>All income taxed at higher rate 40%</td></tr>
+<tr><td>D1</td><td>All income taxed at additional rate 45%</td></tr>
+<tr><td>0T</td><td>No Personal Allowance, normal bands</td></tr>
+<tr><td>NT</td><td>No tax deducted</td></tr>
+<tr><td>K code, e.g. K500</td><td>Negative allowance, £5,000 added to taxable income</td></tr>
+<tr><td>S prefix</td><td>Scottish Income Tax rates apply</td></tr>
+<tr><td>C prefix</td><td>Welsh Income Tax rates apply</td></tr></table>
+<script>
+(function(){
+var tool='takehome';
+function money(n){return '£'+n.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function incomeTax(income,pa){if(pa===undefined){pa=12570;if(income>100000){pa=Math.max(0,12570-Math.floor((income-100000)/2));}}var rest=Math.max(0,income-pa),tax=0;var bands=[[50270-12570,0.20],[125140-50270,0.40],[Infinity,0.45]];if(pa!==12570){bands=[[37700,0.20],[87440,0.40],[Infinity,0.45]];}for(var i=0;i<bands.length;i++){var x=Math.min(rest,bands[i][0]);tax+=x*bands[i][1];rest-=x;if(rest<=0)break;}return tax;}
+function empNI(income){return Math.max(0,Math.min(income,50270)-12570)*0.08+Math.max(0,income-50270)*0.02;}
+function row(k,v){return '<div class="row"><span>'+k+'</span><b>'+v+'</b></div>';}
+function calc(){
+var s=parseFloat(document.getElementById('pf-salary').value)||0;
+var extra=parseFloat(document.getElementById('pf-extra').value)||0;
+var kids=Math.max(0,parseInt(document.getElementById('pf-children').value)||0);
+var h='';
+if(tool==='takehome'||tool==='paye'){var t=incomeTax(s),n=empNI(s),take=s-t-n;
+h='<div>'+(tool==='paye'?'Monthly take-home pay (PAYE)':'Take-home pay per year')+'</div><div class="big">'+money(tool==='paye'?take/12:take)+'</div>'+row('Gross per month',money(s/12))+row('Income Tax per month',money(t/12))+row('National Insurance per month',money(n/12))+row('Take-home per year',money(take));}
+else if(tool==='hmrc'){var t2=incomeTax(s);h='<div>Income Tax for the year</div><div class="big">'+money(t2)+'</div>'+row('Personal Allowance',money(s>100000?Math.max(0,12570-Math.floor((s-100000)/2)):12570))+row('Taxable income',money(Math.max(0,s-(s>100000?Math.max(0,12570-Math.floor((s-100000)/2)):12570))))+row('Effective tax rate',(s>0?(t2/s*100).toFixed(2):'0.00')+'%');}
+else if(tool==='pension'){var q=Math.max(0,Math.min(s,50270)-6240);h='<div>Total pension per year (8% minimum)</div><div class="big">'+money(q*0.08)+'</div>'+row('Qualifying earnings',money(q))+row('You pay (4% from pay)',money(q*0.04))+row('Tax relief added (1%)',money(q*0.01))+row('Employer pays (3%)',money(q*0.03))+row('Total per month',money(q*0.08/12));}
+else if(tool==='childbenefit'){var weekly=kids>0?27.05+(kids-1)*17.90:0,annual=weekly*52;var pct=s>60000?Math.min(100,Math.floor((s-60000)/200)):0;var charge=annual*pct/100;
+h='<div>Child Benefit you keep per year</div><div class="big">'+money(annual-charge)+'</div>'+row('Child Benefit per week',money(weekly))+row('Child Benefit per year',money(annual))+row('High Income Charge',pct+'% = '+money(charge));}
+else if(tool==='childcare'){var annualCost=extra*12;var topup=Math.min(annualCost*0.20,2000*kids);
+h='<div>Government top-up per year</div><div class="big">'+money(topup)+'</div>'+row('Childcare bill per year',money(annualCost))+row('You pay per year',money(annualCost-topup))+row('You pay per month',money((annualCost-topup)/12))+row('Maximum top-up for '+kids+' child(ren)',money(2000*kids));}
+else if(tool==='ni'){var e=empNI(s),er=Math.max(0,s-5000)*0.15;
+h='<div>Your National Insurance per year</div><div class="big">'+money(e)+'</div>'+row('Your NI per month',money(e/12))+row('Employer NI (15% above £5,000)',money(er))+row('Rate you pay','8% to £50,270, then 2%');}
+else if(tool==='bonus'){var bt=incomeTax(s+extra)-incomeTax(s),bn=empNI(s+extra)-empNI(s);
+h='<div>Bonus you keep</div><div class="big">'+money(extra-bt-bn)+'</div>'+row('Bonus before tax',money(extra))+row('Income Tax on bonus',money(bt))+row('National Insurance on bonus',money(bn))+row('You keep',extra>0?((extra-bt-bn)/extra*100).toFixed(1)+'%':'0%');}
+else if(tool==='student'){var parts=document.getElementById('pf-plan').value.split(','),th=parseFloat(parts[0]),rate=parseFloat(parts[1]);var repay=Math.max(0,s-th)*rate;
+h='<div>Student loan repayment per year</div><div class="big">'+money(repay)+'</div>'+row('Per month',money(repay/12))+row('Threshold',money(th))+row('Rate',(rate*100)+'% above threshold');}
+else if(tool==='taxcode'){var code=document.getElementById('pf-code').value.trim().toUpperCase();var msg='',tax=0;
+if(code==='BR'){msg='All income at 20%, no Personal Allowance';tax=s*0.20;}
+else if(code==='D0'){msg='All income at 40%';tax=s*0.40;}
+else if(code==='D1'){msg='All income at 45%';tax=s*0.45;}
+else if(code==='NT'){msg='No tax deducted';tax=0;}
+else if(code==='0T'){msg='No Personal Allowance';tax=incomeTax(s,0);}
+else if(/^K\d+$/.test(code)){var add=parseInt(code.slice(1))*10;msg='Negative allowance, '+money(add)+' added to taxable income';tax=incomeTax(s+add,0);}
+else{var m=code.match(/(\d+)/);var allow=m?parseInt(m[1])*10:12570;msg='Personal Allowance '+money(allow)+(code.charAt(0)==='S'?' (Scottish rates)':code.charAt(0)==='C'?' (Welsh rates)':'');tax=incomeTax(s,allow);}
+h='<div>Tax code '+code+'</div><div class="big">'+money(tax)+'</div>'+row('Meaning',msg)+row('Estimated Income Tax per year',money(tax))+row('Per month',money(tax/12));}
+else if(tool==='sacrifice'){var before=incomeTax(s)+empNI(s),after=incomeTax(Math.max(0,s-extra))+empNI(Math.max(0,s-extra));var saved=before-after;
+h='<div>Tax and NI you save per year</div><div class="big">'+money(saved)+'</div>'+row('Amount sacrificed into pension',money(extra))+row('Real cost to your take-home pay',money(extra-saved))+row('New salary after sacrifice',money(Math.max(0,s-extra)));}
+document.getElementById('pf-out').innerHTML=h;}
+var tabs=document.querySelectorAll('#pf-tabs .tab');
+tabs.forEach(function(b){b.addEventListener('click',function(){tool=b.getAttribute('data-pf');tabs.forEach(function(x){x.classList.remove('active');});b.classList.add('active');calc();});});
+['pf-salary','pf-extra','pf-children','pf-plan','pf-code'].forEach(function(id){document.getElementById(id).addEventListener('input',calc);document.getElementById(id).addEventListener('change',calc);});
+calc();
+})();
+</script>
+
 <h2>How does this UK tax calculator work?</h2>
 <p>The salary tax calculator applies the 2026/27 Personal Allowance of £12,570, then Income Tax at 20% up to £50,270, 40% up to £125,140 and 45% above that. Employee National Insurance is 8% between £12,570 and £50,270 and 2% above £50,270. The self-employed tax calculator uses the same Income Tax bands with Class 4 National Insurance at 6% and 2%. The VAT calculator adds or removes VAT at the 20% standard rate and the 5% reduced rate. The Corporation Tax calculator applies 19% on profit up to £50,000, 25% from £250,000, and marginal relief between those limits.</p>
 
@@ -119,6 +210,7 @@ footer{background:#101828;color:#d0d5dd;padding:24px;text-align:center}footer a{
 <li><a href="https://www.gov.uk/national-insurance-rates-letters">GOV.UK National Insurance rates</a>, checked December 2026.</li>
 <li><a href="https://www.gov.uk/vat-rates">GOV.UK VAT rates</a>, checked December 2026.</li>
 <li><a href="https://www.gov.uk/corporation-tax-rates">GOV.UK Corporation Tax rates</a>, checked December 2026.</li>
+<li><a href="https://www.gov.uk/child-benefit">GOV.UK Child Benefit</a>, <a href="https://www.gov.uk/tax-free-childcare">Tax-Free Childcare</a>, <a href="https://www.gov.uk/repaying-your-student-loan">student loan repayments</a>, <a href="https://www.gov.uk/workplace-pensions">workplace pensions</a> and <a href="https://www.gov.uk/tax-codes">tax codes</a>, checked December 2026.</li>
 </ul>
 <h2>Disclaimer</h2>
 <p>This UK tax calculator gives general information and estimates only. It is not personal tax or financial advice. Tax depends on your tax code, pension, student loan, benefits, residency and other income. Check GOV.UK or speak to a qualified accountant before you act.</p>
