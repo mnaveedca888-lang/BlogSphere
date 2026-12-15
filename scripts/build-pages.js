@@ -154,6 +154,8 @@ const redirects = [
   '/editorial-policy.html /editorial-policy 301',
   '/how-to-register-as-sole-trader-uk https://blogsphere.info/registration-self-employed/ 301',
   '/how-to-register-as-sole-trader-uk/ https://blogsphere.info/registration-self-employed/ 301',
+  '/google-business-profile-uk-small-business https://blogsphere.info/google-profile-for-business/ 301',
+  '/google-business-profile-uk-small-business/ https://blogsphere.info/google-profile-for-business/ 301',
 ].join('\n') + '\n';
 
 const baseHeaders = [
