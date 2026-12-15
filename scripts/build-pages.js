@@ -461,6 +461,23 @@ function buildArticleContent(post, posts = []) {
   // has no internal links. Appended before the Phase 3 Sources sections,
   // so the order is: body, related guides, sources.
   body += relatedLinksBox(post, posts, body);
+  // Tax calculator tool box (15 Dec 2026, Abdul approved): inbound links
+  // from tax/business articles to the free UK tax calculator tool page.
+  const TAX_TOOL_SLUGS = new Set([
+    'tax-calculator-for-the-self-employed',
+    'registration-self-employed',
+    'self-assessment-tax-return-sole-trader-uk',
+    'how-to-claim-business-expenses-uk',
+    'how-to-file-vat-return-uk',
+    'vat-registration-threshold-uk-small-business',
+    'sole-trader-vs-limited-company-uk',
+    'how-much-emergency-cash-uk',
+    'business-bank-account-uk-guide',
+    'how-to-do-payroll-small-business-uk'
+  ]);
+  if (TAX_TOOL_SLUGS.has(String(post.slug))) {
+    body += '\n\n<aside class="article-related" aria-label="Free UK tax calculator"><h3>Free UK Tax Calculator 2026/27</h3><p>Work out your salary tax, take-home pay, self-employed tax, VAT and Corporation Tax in seconds with our <a href="https://blogsphere.info/tax-calculator-uk/">free UK tax calculator</a>.</p></aside>';
+  }
   // Phase 3 (23 Nov 2026): build-time E-E-A-T enhancements (see below).
   return applyPhase3Enhancements(post, body);
 }
