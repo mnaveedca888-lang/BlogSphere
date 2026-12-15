@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HMRC Tax Calculator 2026/27 | PAYE and Take-Home Pay</title>
+<meta name="description" content="Free HMRC tax calculator for 2026/27. Estimate PAYE Income Tax, National Insurance, pension, student loan, Child Benefit and take-home pay from your tax code.">
+<link rel="canonical" href="https://blogsphere.info/hmrc-tax-calculator/">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HMRC Tax Calculator 2026/27 | PAYE and Take-Home Pay">
+<meta property="og:description" content="Estimate PAYE tax, National Insurance, pension, student loan and take-home pay for 2026/27.">
+<meta property="og:url" content="https://blogsphere.info/hmrc-tax-calculator/">
+<meta property="og:image" content="https://blogsphere.info/Logo.webp">
+<link rel="icon" href="/Favicon_11zon.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"HMRC Tax Calculator 2026/27","url":"https://blogsphere.info/hmrc-tax-calculator/","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"publisher":{"@type":"Organization","name":"BlogSphere","url":"https://blogsphere.info/"}}</script>
+<style>
+body{font-family:'Segoe UI',Arial,Helvetica,sans-serif;margin:0;background:#f6f7fb;color:#17202b;line-height:1.65}
+header{background:#101828;color:#fff;padding:14px 20px}header a{color:#fff;text-decoration:none;font-weight:700;margin-right:16px}header nav a{font-weight:400;font-size:14px}
+main{max-width:920px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:34px;line-height:1.2}h2{margin-top:34px}
+".tool{background:#fff;border:1px solid #dfe3ea;border-radius:20px;padding:26px;box-shadow:0 16px 40px rgba(16,24,40,.12);margin:26px 0}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px}
+.tab{padding:14px 10px;border-radius:14px;border:2px solid #d0d5dd;background:#f9fafb;cursor:pointer;font-size:15px;font-weight:700;color:#344054;transition:all .15s}
+.tab:hover{border-color:#175cd3;color:#175cd3}
+.tab.active{background:#175cd3;color:#fff;border-color:#175cd3;box-shadow:0 8px 20px rgba(23,92,211,.35)}
+label{font-weight:700;font-size:15px}
+.inputwrap{display:flex;align-items:center;border:2px solid #d0d5dd;border-radius:14px;margin:8px 0 8px;overflow:hidden;background:#fff}
+.inputwrap:focus-within{border-color:#175cd3;box-shadow:0 0 0 4px rgba(23,92,211,.15)}
+.inputwrap span{padding:0 6px 0 16px;font-size:22px;font-weight:800;color:#175cd3}
+input{flex:1;border:0;outline:0;padding:16px 12px;font-size:24px;font-weight:700;color:#101828;width:100%;box-sizing:border-box}
+input[type=range]{width:100%;accent-color:#175cd3;margin:4px 0 18px;padding:0}
+.result{background:linear-gradient(135deg,#0b3b8f,#175cd3);color:#fff;border-radius:16px;padding:20px;font-size:16px}
+.result .big{font-size:34px;font-weight:800;line-height:1.2}
+.result .row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.22)}
+.result .row:last-child{border-bottom:0}
+.bar{height:12px;background:rgba(255,255,255,.25);border-radius:999px;overflow:hidden;margin:12px 0 4px}
+.bar i{display:block;height:100%;background:#32d583;border-radius:999px;transition:width .25s}
+.copybtn{margin-top:14px;background:#fff;color:#0b3b8f;border:0;font-weight:800;padding:11px 18px;border-radius:999px;cursor:pointer;font-size:15px}
+.note{font-size:14px;color:#475467}.crumb{font-size:14px;color:#475467}.crumb a{color:#175cd3}
+footer{background:#101828;color:#d0d5dd;padding:24px;text-align:center}footer a{color:#fff}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+</style>
+
+</head>
+<body>
+<header><a href="/">BlogSphere</a><nav style="display:inline"><a href="/Business">Business</a><a href="/Technology">Technology</a><a href="/Health-Fitness">Health &amp; Fitness</a><a href="/Home-Decor">Home Decor</a><a href="/Make-Money-Online">Make Money Online</a></nav></header>
+<main>
+<p class="crumb"><a href="/">Home</a> › <a href="/Business">Business</a> › <a href="/tax-calculator-uk/">Tax Calculator</a> › HMRC Tax Calculator</p>
+<h1>HMRC Tax Calculator 2026/27: PAYE, National Insurance and Take-Home Pay</h1>
+<p><em>Last updated: 15 December 2026. Rates checked against GOV.UK for the 2026/27 tax year.</em></p>
+<p>This free <strong>HMRC tax calculator</strong> estimates your PAYE Income Tax, National Insurance, pension, student loan and take-home pay for 2026/27, the same way HMRC works it out from your tax code. Fill in the sections that apply to you: salary and pay, overtime, tax and pension, student loan, childcare and Child Benefit, benefits and allowances. Results update as you type.</p>
+
+<section class="tool" aria-label="HMRC tax calculator">
+<h2 style="margin-top:0">Salary &amp; Pay</h2>
+<label for="h-income">Your income</label>
+<div class="inputwrap"><span>£</span><input id="h-income" type="number" min="0" value="50000"></div>
+<label for="h-period">Pay period</label>
+<div class="inputwrap"><span>▾</span><select id="h-period" style="flex:1;border:0;outline:0;padding:16px 12px;font-size:17px;font-weight:700;background:#fff"><option value="1" selected>Per year</option><option value="12">Per month</option><option value="52">Per week</option><option value="260">Per day (5 days/week)</option></select></div>
+<label for="h-bonus">Annual bonus (optional)</label>
+<div class="inputwrap"><span>£</span><input id="h-bonus" type="number" min="0" value="0"></div>
+<label for="h-sacrifice">Salary sacrifice per year</label>
+<div class="inputwrap"><span>£</span><input id="h-sacrifice" type="number" min="0" value="0"></div>
+
+<h2>Overtime</h2>
+<label for="h-overtime">Overtime pay</label>
+<div class="inputwrap"><span>£</span><input id="h-overtime" type="number" min="0" value="0"></div>
+<label for="h-overtime-period">Overtime period</label>
+<div class="inputwrap"><span>▾</span><select id="h-overtime-period" style="flex:1;border:0;outline:0;padding:16px 12px;font-size:17px;font-weight:700;background:#fff"><option value="1" selected>Per year</option><option value="12">Per month</option><option value="52">Per week</option></select></div>
+<p class="note">Enter any overtime pay you receive regularly or as a one-off payment.</p>
+
+<h2>Tax &amp; Pension</h2>
+<label for="h-year">Tax year</label>
+<div class="inputwrap"><span>▾</span><select id="h-year" style="flex:1;border:0;outline:0;padding:16px 12px;font-size:17px;font-weight:700;background:#fff"><option selected>2026/27</option></select></div>
+<label for="h-pension-pct">Pension contribution (%)</label>
+<div class="inputwrap"><span>%</span><input id="h-pension-pct" type="number" min="0" max="100" value="5"></div>
+<label for="h-pension-type">Pension scheme type</label>
+<div class="inputwrap"><span>▾</span><select id="h-pension-type" style="flex:1;border:0;outline:0;padding:16px 12px;font-size:17px;font-weight:700;background:#fff"><option value="netpay" selected>Net Pay — taken from gross pay before Income Tax</option><option value="relief">Relief at Source — paid after tax, provider adds 20%</option><option value="sacrifice">Salary Sacrifice — reduces tax and National Insurance</option></select></div>
+<label><input type="checkbox" id="h-qualifying" style="width:auto"> Qualifying earnings only? (pension % applies to pay between £6,240 and £50,270)</label>
+<label for="h-taxcode">Tax code</label>
+<div class="inputwrap"><span>🏷️</span><input id="h-taxcode" type="text" value="1257L" style="text-transform:uppercase"></div>
+<label><input type="checkbox" id="h-marriage" style="width:auto"> Marriage Allowance? (transfer £1,260 Personal Allowance from spouse, saves up to £252)</label>
+<label><input type="checkbox" id="h-scotland" style="width:auto"> Resident in Scotland? (Scottish Income Tax bands apply)</label>
+
+<h2>Student Loan</h2>
+<label for="h-plan">Student loan plan</label>
+<div class="inputwrap"><span>🎓</span><select id="h-plan" style="flex:1;border:0;outline:0;padding:16px 12px;font-size:17px;font-weight:700;background:#fff"><option value="none" selected>No student loan</option><option value="26900,0.09">Plan 1 — 9% above £26,900</option><option value="29385,0.09">Plan 2 — 9% above £29,385</option><option value="33795,0.09">Plan 4 — 9% above £33,795</option><option value="25000,0.09">Plan 5 — 9% above £25,000</option><option value="21000,0.06">Postgraduate — 6% above £21,000</option></select></div>
+
+<h2>Childcare &amp; Child Benefit</h2>
+<label for="h-childcare">Monthly childcare costs</label>
+<div class="inputwrap"><span>£</span><input id="h-childcare" type="number" min="0" value="0"></div>
+<label><input type="checkbox" id="h-tfc" style="width:auto"> Using Tax-Free Childcare scheme? (government adds £2 per £8)</label>
+<h3>Child Benefit</h3>
+<label for="h-children">Children claimed for</label>
+<div class="inputwrap"><span>#</span><input id="h-children" type="number" min="0" max="10" value="0"></div>
+<p class="note">Only select 1 if you are the main claimant. If you or your partner has adjusted net income over £60,000, the High Income Child Benefit Charge is estimated below.</p>
+
+<h2>Benefits &amp; Allowances</h2>
+<label for="h-benefits">Monthly value of company benefits</label>
+<div class="inputwrap"><span>£</span><input id="h-benefits" type="number" min="0" value="0"></div>
+<label for="h-allowances">Monthly cash allowances</label>
+<div class="inputwrap"><span>£</span><input id="h-allowances" type="number" min="0" value="0"></div>
+
+<h2>Additional Options</h2>
+<h3>Allowances</h3>
+<label><input type="checkbox" id="h-no-ni" style="width:auto"> I do not pay National Insurance</label><br>
+<label><input type="checkbox" id="h-blind" style="width:auto"> Eligible for Blind Person's Allowance (£3,070 extra allowance)</label><br>
+<label><input type="checkbox" id="h-mca" style="width:auto"> Married Couple's Allowance (up to £1,127 tax reduction)</label>
+<h3>Charitable Donations (Monthly)</h3>
+<label for="h-payroll-giving">Payroll Giving (before tax)</label>
+<div class="inputwrap"><span>£</span><input id="h-payroll-giving" type="number" min="0" value="0"></div>
+<label for="h-gift-aid">Gift Aid (after tax)</label>
+<div class="inputwrap"><span>£</span><input id="h-gift-aid" type="number" min="0" value="0"></div>
+
+<h2>Your Results</h2>
+<p class="note">A breakdown of your income and deductions for the 2026/27 tax year.</p>
+<div class="result" id="h-out" aria-live="polite"></div>
+<button class="copybtn" id="h-copy" type="button">Copy result</button>
+</section>
+
+<h2>How HMRC calculates your tax</h2>
+<p>HMRC uses PAYE and your tax code to set your Personal Allowance, usually £12,570 in 2026/27. Income above the allowance is taxed in bands: 20% basic rate to £50,270, 40% higher rate to £125,140 and 45% additional rate above that in England, Wales and Northern Ireland. Scotland has six bands from 19% starter to 48% top rate. Employee National Insurance is 8% between £12,570 and £50,270 and 2% above. Pension type matters: net pay reduces taxable pay, relief at source is paid after tax with 20% added by the provider, and salary sacrifice reduces both tax and National Insurance.</p>
+<h2>Example: tax on a £50,000 salary</h2>
+<p>With the standard 1257L tax code and a 5% net pay pension, a £50,000 salary pays £6,986 Income Tax, £2,994.40 National Insurance and £2,500 pension, leaving take-home pay of £37,519.60 a year. Try it above: the calculator starts with those figures.</p>
+<h2>Frequently asked questions</h2>
+<h3>What is the most common tax code for 2026/27?</h3>
+<p>1257L, meaning the standard £12,570 Personal Allowance. S prefix means Scottish rates, C means Welsh rates, BR means all income at 20%, and a K code means a negative allowance.</p>
+<h3>How much is Marriage Allowance worth?</h3>
+<p>Transferring £1,260 of Personal Allowance from a non-taxpaying spouse to a basic-rate taxpayer saves up to £252 a year.</p>
+<h3>When does the High Income Child Benefit Charge apply?</h3>
+<p>When you or your partner has adjusted net income over £60,000. You repay 1% of Child Benefit for every £200 over £60,000, and all of it at £80,000 or more.</p>
+<h2>Sources</h2>
+<ul>
+<li><a href="https://www.gov.uk/income-tax-rates">GOV.UK Income Tax rates and Personal Allowances</a>, checked December 2026.</li>
+<li><a href="https://www.gov.uk/national-insurance-rates-letters">GOV.UK National Insurance rates</a>, checked December 2026.</li>
+<li><a href="https://www.gov.uk/tax-codes">GOV.UK tax codes</a>, <a href="https://www.gov.uk/marriage-allowance">Marriage Allowance</a>, <a href="https://www.gov.uk/child-benefit">Child Benefit</a>, <a href="https://www.gov.uk/tax-free-childcare">Tax-Free Childcare</a>, <a href="https://www.gov.uk/repaying-your-student-loan">student loan repayments</a>, checked December 2026.</li>
+</ul>
+<h2>Disclaimer</h2>
+<p>This HMRC tax calculator gives an estimate only and is not HMRC or personal tax advice. Payslips vary with tax code changes, cumulative PAYE, benefits and arrears. Check your HMRC Personal Tax Account for your exact figures.</p>
+<p>More free tools: <a href="https://blogsphere.info/tax-calculator-uk/">UK Tax Calculator with Personal Finance tools</a>, <a href="https://blogsphere.info/tax-calculator-for-the-self-employed/">tax calculator for the self employed</a>, <a href="https://blogsphere.info/how-much-emergency-cash-uk/">how much emergency cash UK households need</a>.</p>
+</main>
+<footer><p>BlogSphere — UK business, technology, health, home and money guides. <a href="/Business">Business</a> · <a href="/about">About</a> · <a href="/contact">Contact</a></p></footer>
+<script>
+(function(){
+function money(n){return '£'+n.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function val(id){return parseFloat(document.getElementById(id).value)||0;}
+function chk(id){return document.getElementById(id).checked;}
+function row(k,v){return '<div class="row"><span>'+k+'</span><b>'+v+'</b></div>';}
+function taxBands(taxable,scotland,bandExtra){
+ var bands=scotland?[[3967,0.19],[12989,0.20],[14136,0.21],[31338,0.42],[62710,0.45],[Infinity,0.48]]
+ :[[37700+bandExtra,0.20],[87440-bandExtra,0.40],[Infinity,0.45]];
+ var rest=Math.max(0,taxable),t=0;
+ for(var i=0;i<bands.length;i++){var x=Math.min(rest,Math.max(0,bands[i][0]));t+=x*bands[i][1];rest-=x;if(rest<=0)break;}
+ return t;
+}
+function calc(){
+ var gross=val('h-income')*parseFloat(document.getElementById('h-period').value)
+   +val('h-bonus')+val('h-overtime')*parseFloat(document.getElementById('h-overtime-period').value)
+   +val('h-allowances')*12;
+ var benefits=val('h-benefits')*12;
+ var sacrifice=val('h-sacrifice');
+ var pensionBase=chk('h-qualifying')?Math.max(0,Math.min(gross,50270)-6240):gross;
+ var pension=pensionBase*val('h-pension-pct')/100;
+ var pType=document.getElementById('h-pension-type').value;
+ var payrollGiving=val('h-payroll-giving')*12;
+ var giftAidGross=val('h-gift-aid')*12/0.8;
+ // adjusted net income for allowance taper / HICBC
+ var pensionGross=pType==='relief'?pension/0.8:pension;
+ var adjNet=gross+benefits-sacrifice-(pType==='relief'?pensionGross:pension)-giftAidGross-payrollGiving;
+ // personal allowance from tax code
+ var code=document.getElementById('h-taxcode').value.trim().toUpperCase();
+ var pa=12570,flatRate=null;
+ if(code==='BR')flatRate=0.20; else if(code==='D0')flatRate=0.40; else if(code==='D1')flatRate=0.45;
+ else if(code==='NT')flatRate=0; else if(code==='0T')pa=0;
+ else if(/^K\d+$/.test(code))pa=-parseInt(code.slice(1))*10;
+ else{var m=code.match(/(\d+)/);if(m)pa=parseInt(m[1])*10;}
+ if(pa>0&&adjNet>100000)pa=Math.max(0,pa-Math.floor((adjNet-100000)/2));
+ if(chk('h-marriage'))pa+=1260;
+ if(chk('h-blind'))pa+=3070;
+ var scotland=chk('h-scotland')||code.charAt(0)==='S';
+ // taxable pay
+ var taxablePay=gross+benefits-sacrifice-payrollGiving;
+ if(pType==='netpay'||pType==='sacrifice')taxablePay-=pension;
+ var bandExtra=(pType==='relief'?pensionGross:0)+giftAidGross;
+ var tax=flatRate!==null?Math.max(0,taxablePay)*flatRate:taxBands(taxablePay-pa,scotland,bandExtra);
+ if(chk('h-mca'))tax=Math.max(0,tax-1127);
+ // NI on cash pay (benefits usually Class 1A employer only)
+ var niPay=gross-sacrifice-(pType==='sacrifice'?pension:0);
+ var ni=chk('h-no-ni')?0:Math.max(0,Math.min(niPay,50270)-12570)*0.08+Math.max(0,niPay-50270)*0.02;
+ // student loan on gross earnings
+ var plan=document.getElementById('h-plan').value,loanAmt=0;
+ if(plan!=='none'){var pp=plan.split(',');loanAmt=Math.max(0,gross-parseFloat(pp[0]))*parseFloat(pp[1]);}
+ // pension cash cost
+ var pensionCash=pType==='relief'?pension:pension;
+ // childcare
+ var childcareYear=val('h-childcare')*12,topup=0;
+ if(chk('h-tfc')){var kidsForCap=Math.max(1,parseInt(document.getElementById('h-children').value)||1);topup=Math.min(childcareYear*0.20,2000*kidsForCap);}
+ var childcareCost=childcareYear-topup;
+ // child benefit
+ var kids=Math.max(0,parseInt(document.getElementById('h-children').value)||0);
+ var cbWeekly=kids>0?27.05+(kids-1)*17.90:0,cbYear=cbWeekly*52;
+ var hicbcPct=adjNet>60000?Math.min(100,Math.floor((adjNet-60000)/200)):0;
+ var cbKept=cbYear*(1-hicbcPct/100);
+ var takeHome=gross-sacrifice-tax-ni-pensionCash-loanAmt-payrollGiving-val('h-gift-aid')*12-childcareCost+cbKept;
+ var h='<div>Estimated take-home pay per year</div><div class="big">'+money(takeHome)+'</div>'
+  +row('Take-home per month',money(takeHome/12))
+  +row('Gross pay',money(gross))
+  +row('Income Tax',money(tax))
+  +row('National Insurance',money(ni))
+  +row('Pension contribution',money(pensionCash))
+  +row('Student loan',money(loanAmt))
+  +row('Personal Allowance used',money(Math.max(0,pa)))
+  +row('Adjusted net income',money(adjNet));
+ if(childcareYear>0)h+=row('Childcare after top-up',money(childcareCost));
+ if(kids>0)h+=row('Child Benefit kept (after '+hicbcPct+'% charge)',money(cbKept));
+ document.getElementById('h-out').innerHTML=h;
+}
+document.querySelectorAll('section.tool input,section.tool select').forEach(function(el){el.addEventListener('input',calc);el.addEventListener('change',calc);});
+document.getElementById('h-copy').addEventListener('click',function(){var txt=document.getElementById('h-out').innerText+' — via BlogSphere HMRC Tax Calculator https://blogsphere.info/hmrc-tax-calculator/';if(navigator.clipboard)navigator.clipboard.writeText(txt);this.textContent='Copied ✓';var b=this;setTimeout(function(){b.textContent='Copy result';},1800);});
+calc();
+})();
+</script>
+</body>
+</html>
