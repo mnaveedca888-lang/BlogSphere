@@ -120,7 +120,8 @@ const STATIC_PAGES = [
   { file: 'Health-Tools.html', dir: 'Health-Tools' },
   { file: 'tax-calculator-uk.html', dir: 'tax-calculator-uk' },
   { file: 'hmrc-tax-calculator.html', dir: 'hmrc-tax-calculator' },
-  { file: 'pension-calculator.html', dir: 'pension-calculator' }
+  { file: 'pension-calculator.html', dir: 'pension-calculator' },
+  { file: 'self-assessment-tax-calculator.html', dir: 'self-assessment-tax-calculator' }
 ];
 
 const redirects = [
@@ -162,6 +163,7 @@ const redirects = [
   '/tax-calculator-uk.html /tax-calculator-uk/ 301',
   '/hmrc-tax-calculator.html /hmrc-tax-calculator/ 301',
   '/pension-calculator.html /pension-calculator/ 301',
+  '/self-assessment-tax-calculator.html /self-assessment-tax-calculator/ 301',
 ].join('\n') + '\n';
 
 const baseHeaders = [
