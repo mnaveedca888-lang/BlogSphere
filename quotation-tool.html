@@ -343,6 +343,7 @@ body{font-family:'Times New Roman',Times,serif;background:#f4f6fb;color:#1a1a2e;
   #formView{display:none!important}
   #previewView{display:block!important}
 }
+.footer-logo img{width:auto!important;height:52px!important;max-width:220px;object-fit:contain}
 </style>
 <link rel="stylesheet" href="/style.css?v=20261123">
 <link rel="icon" type="image/webp" href="/Favicon_11zon.webp">
@@ -726,6 +727,14 @@ body{font-family:'Times New Roman',Times,serif;background:#f4f6fb;color:#1a1a2e;
 <!-- end #mainContent -->
 
 <script>
+let taxes={gst:17,wht:0,ft:0};
+let logoDataUrl='',signatureDataUrl='',signatureText='',signatureMode='text';
+let items=[],itemIdCounter=1,brandingDirty=false;
+let currentUser={name:'Guest',email:'guest@blogsphere.info'};
+const BRAND_PREFIX='blogsphere_brand_';
+function brandKey(email){return BRAND_PREFIX+(email||'').toLowerCase().replace(/[^a-z0-9@._-]/g,'_')}
+function loadBrandingData(email){try{return JSON.parse(localStorage.getItem(brandKey(email))||'null')}catch{return null}}
+function saveBrandingData(email,data){try{localStorage.setItem(brandKey(email),JSON.stringify(data))}catch{}}
 /* BRANDING PERSISTENCE
 ═══════════════════════════════════════════════ */
 function collectBrandingData(){
