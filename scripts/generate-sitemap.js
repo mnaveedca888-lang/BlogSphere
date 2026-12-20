@@ -63,6 +63,7 @@ const STATIC_PAGES = [
   { loc: '/pension-calculator/', changefreq: 'monthly', priority: '0.9' },
   { loc: '/self-assessment-tax-calculator/', changefreq: 'monthly', priority: '0.9' },
   { loc: '/dividend-tax-calculator/', changefreq: 'monthly', priority: '0.9' },
+  { loc: '/quotation-tool/', changefreq: 'monthly', priority: '0.9' },
   { loc: '/about', changefreq: 'yearly', priority: '0.5' },
   { loc: '/contact', changefreq: 'yearly', priority: '0.5' },
   { loc: '/privacy-policy', changefreq: 'yearly', priority: '0.5' },
@@ -84,7 +85,8 @@ const STATIC_LASTMOD_OVERRIDES = {
   '/hmrc-tax-calculator/': '2026-12-15',
   '/pension-calculator/': '2026-12-15',
   '/self-assessment-tax-calculator/': '2026-12-16',
-  '/dividend-tax-calculator/': '2026-12-17'
+  '/dividend-tax-calculator/': '2026-12-17',
+  '/quotation-tool/': '2026-12-20'
 };
 
 // Build-time article updates that genuinely change the generated page even
