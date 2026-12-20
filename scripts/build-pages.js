@@ -122,7 +122,8 @@ const STATIC_PAGES = [
   { file: 'hmrc-tax-calculator.html', dir: 'hmrc-tax-calculator' },
   { file: 'pension-calculator.html', dir: 'pension-calculator' },
   { file: 'self-assessment-tax-calculator.html', dir: 'self-assessment-tax-calculator' },
-  { file: 'dividend-tax-calculator.html', dir: 'dividend-tax-calculator' }
+  { file: 'dividend-tax-calculator.html', dir: 'dividend-tax-calculator' },
+  { file: 'quotation-tool.html', dir: 'quotation-tool' }
 ];
 
 const redirects = [
@@ -166,6 +167,7 @@ const redirects = [
   '/pension-calculator.html /pension-calculator/ 301',
   '/self-assessment-tax-calculator.html /self-assessment-tax-calculator/ 301',
   '/dividend-tax-calculator.html /dividend-tax-calculator/ 301',
+  '/quotation-tool.html /quotation-tool/ 301',
 ].join('\n') + '\n';
 
 const baseHeaders = [
