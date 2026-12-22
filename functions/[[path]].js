@@ -118,13 +118,10 @@ export async function onRequest(context) {
     return Response.redirect(url.toString(), 301);
   }
 
-  // /ads.txt (23 Nov 2026, Phase 2 item 10): no AdSense publisher ID yet,
-  // so return a plain-text 404 instead of the HTML 404 page. When a
-  // publisher ID exists, replace this with the ads.txt content
-  // (google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0).
+  // /ads.txt: AdSense publisher ID added 22 Dec 2026 at Abdul's instruction.
   if (url.pathname === '/ads.txt') {
-    return new Response('Not found', {
-      status: 404,
+    return new Response('google.com, pub-9680351588020515, DIRECT, f08c47fec0942fa0\n', {
+      status: 200,
       headers: { 'Content-Type': 'text/plain; charset=utf-8' }
     });
   }
