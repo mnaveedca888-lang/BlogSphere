@@ -81,6 +81,7 @@ const publicFiles = [
   'deployment-config.js',
   'llms.txt',
   'robots.txt',
+  'ads.txt',
   'script.js',
   'sitemap-articles.xml',
   'sitemap-pages.xml',
