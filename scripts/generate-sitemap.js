@@ -52,24 +52,24 @@ const CATEGORIES = [
 // homepage from the newest post dates, the rest from the existing file.
 const STATIC_PAGES = [
   { loc: '/', changefreq: 'daily', priority: '1.0' },
-  { loc: '/Technology', changefreq: 'daily', priority: '0.9' },
-  { loc: '/Business', changefreq: 'daily', priority: '0.9' },
-  { loc: '/Home-Decor', changefreq: 'daily', priority: '0.9' },
-  { loc: '/Make-Money-Online', changefreq: 'daily', priority: '0.9' },
-  { loc: '/Health-Fitness', changefreq: 'daily', priority: '0.9' },
-  { loc: '/Health-Tools', changefreq: 'weekly', priority: '0.8' },
+  { loc: '/Technology/', changefreq: 'daily', priority: '0.9' },
+  { loc: '/Business/', changefreq: 'daily', priority: '0.9' },
+  { loc: '/Home-Decor/', changefreq: 'daily', priority: '0.9' },
+  { loc: '/Make-Money-Online/', changefreq: 'daily', priority: '0.9' },
+  { loc: '/Health-Fitness/', changefreq: 'daily', priority: '0.9' },
+  { loc: '/Health-Tools/', changefreq: 'weekly', priority: '0.8' },
   { loc: '/tax-calculator-uk/', changefreq: 'monthly', priority: '0.9' },
   { loc: '/hmrc-tax-calculator/', changefreq: 'monthly', priority: '0.9' },
   { loc: '/pension-calculator/', changefreq: 'monthly', priority: '0.9' },
   { loc: '/self-assessment-tax-calculator/', changefreq: 'monthly', priority: '0.9' },
   { loc: '/dividend-tax-calculator/', changefreq: 'monthly', priority: '0.9' },
   { loc: '/quotation-tool/', changefreq: 'monthly', priority: '0.9' },
-  { loc: '/about', changefreq: 'yearly', priority: '0.5' },
-  { loc: '/contact', changefreq: 'yearly', priority: '0.5' },
-  { loc: '/privacy-policy', changefreq: 'yearly', priority: '0.5' },
-  { loc: '/terms-and-conditions', changefreq: 'yearly', priority: '0.5' },
-  { loc: '/disclaimer', changefreq: 'yearly', priority: '0.5' },
-  { loc: '/editorial-policy', changefreq: 'yearly', priority: '0.5' },
+  { loc: '/about/', changefreq: 'yearly', priority: '0.5' },
+  { loc: '/contact/', changefreq: 'yearly', priority: '0.5' },
+  { loc: '/privacy-policy/', changefreq: 'yearly', priority: '0.5' },
+  { loc: '/terms-and-conditions/', changefreq: 'yearly', priority: '0.5' },
+  { loc: '/disclaimer/', changefreq: 'yearly', priority: '0.5' },
+  { loc: '/editorial-policy/', changefreq: 'yearly', priority: '0.5' },
   { loc: '/author/abdul-daim/', changefreq: 'weekly', priority: '0.5' }
 ];
 
@@ -77,9 +77,9 @@ const STATIC_PAGES = [
 // Their sitemap freshness should reflect that edit, not the older static
 // page date carried in sitemap-pages.xml.
 const STATIC_LASTMOD_OVERRIDES = {
-  '/about': '2026-12-01',
-  '/privacy-policy': '2026-12-01',
-  '/disclaimer': '2026-12-01',
+  '/about/': '2026-12-01',
+  '/privacy-policy/': '2026-12-01',
+  '/disclaimer/': '2026-12-01',
   '/author/abdul-daim/': '2026-12-01',
   '/tax-calculator-uk/': '2026-12-15',
   '/hmrc-tax-calculator/': '2026-12-15',
@@ -221,8 +221,8 @@ async function main() {
     let lastmod;
     if (STATIC_LASTMOD_OVERRIDES[page.loc]) lastmod = STATIC_LASTMOD_OVERRIDES[page.loc];
     else if (page.loc === '/') lastmod = newestOverall;
-    else if (newestByCategory[page.loc]) lastmod = newestByCategory[page.loc];
-    else lastmod = existingLastmod[page.loc] || dateOnly(new Date());
+    else if (newestByCategory[page.loc] || newestByCategory[page.loc.replace(/\/$/, '')]) lastmod = newestByCategory[page.loc] || newestByCategory[page.loc.replace(/\/$/, '')];
+    else lastmod = existingLastmod[page.loc] || existingLastmod[page.loc.replace(/\/$/, '')] || dateOnly(new Date());
     return urlEntry(`${siteOrigin}${page.loc}`, lastmod, page.changefreq, page.priority);
   });
   const paginationEntries = categoryPaginationEntries(posts, newestByCategory);
